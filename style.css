@@ -955,3 +955,32 @@ button {
   }
 
 }
+
+/* TAMPILAN PERTANYAAN DAN JAWABAN PADA BUKTI */
+
+.receipt-answer-heading {
+  margin-top: 25px;
+  margin-bottom: 15px;
+  font-size: 16px;
+  color: #17365D;
+  text-align: left;
+}
+
+.receipt-answer-item {
+  margin-bottom: 16px;
+  text-align: left;
+  break-inside: avoid;
+}
+
+.receipt-question {
+  font-weight: bold;
+  color: #243247;
+  margin-bottom: 5px;
+}
+
+.receipt-answer {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding-left: 15px;
+  color: #243247;
+}
