@@ -572,7 +572,7 @@ respondentForm.classList.remove("hidden");
         signature: signatureData
       });
 
-      showSuccess(result, name);
+      showSuccess(result, name, answers);
 
     } catch (error) {
       submitMessage.textContent =
