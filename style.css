@@ -434,6 +434,373 @@ button {
     gap: 12px;
   }
 
+
+/* =====================================================
+   HALAMAN RESPONDEN
+   FORMULIR DIGITAL SMK MAHARATI
+   ===================================================== */
+
+.respondent-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* HEADER */
+
+.respondent-header {
+  background: var(--blue);
+  color: var(--white);
+  padding: 22px 5%;
+  border-bottom: 5px solid var(--yellow);
+}
+
+.respondent-brand {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  max-width: 1000px;
+  margin: auto;
+}
+
+.respondent-logo {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: var(--yellow);
+  color: var(--blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 27px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.respondent-brand h1 {
+  font-size: 20px;
+  letter-spacing: 0.7px;
+}
+
+.respondent-brand p {
+  font-size: 13px;
+  margin-top: 5px;
+  opacity: 0.85;
+}
+
+/* KONTEN UTAMA */
+
+.respondent-container {
+  width: 100%;
+  max-width: 850px;
+  margin: 35px auto;
+  padding: 0 20px;
+  flex: 1;
+}
+
+.respondent-card,
+.success-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 30px;
+  box-shadow: var(--shadow);
+}
+
+/* JUDUL FORMULIR */
+
+.respondent-form-header {
+  padding-bottom: 24px;
+  margin-bottom: 25px;
+  border-bottom: 1px solid var(--border);
+}
+
+.respondent-form-header h2 {
+  color: var(--blue);
+  font-size: 25px;
+  line-height: 1.4;
+  margin-bottom: 10px;
+}
+
+.respondent-form-header p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-line;
+}
+
+/* KELOMPOK INPUT */
+
+.form-group {
+  margin-bottom: 22px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 9px;
+  color: var(--text);
+}
+
+.required-mark {
+  color: var(--danger);
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 12px 14px;
+  font: inherit;
+  color: var(--text);
+  background: var(--white);
+  outline: none;
+}
+
+.form-group input {
+  min-height: 46px;
+}
+
+.form-group textarea {
+  min-height: 130px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.form-group select {
+  min-height: 46px;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+  border-color: var(--blue-light);
+  box-shadow: 0 0 0 3px rgba(36, 85, 138, 0.10);
+}
+
+/* PILIHAN JAWABAN */
+
+.choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.choice-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  line-height: 1.5;
+}
+
+.choice-item:hover {
+  background: #F7F9FC;
+  border-color: var(--blue-light);
+}
+
+.choice-item input {
+  width: 17px;
+  height: 17px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  accent-color: var(--blue);
+}
+
+/* IDENTITAS RESPONDEN */
+
+.respondent-identity {
+  border-top: 1px solid var(--border);
+  margin-top: 30px;
+  padding-top: 25px;
+}
+
+.respondent-identity h3,
+.signature-section h3 {
+  color: var(--blue);
+  font-size: 18px;
+  margin-bottom: 18px;
+}
+
+/* TANDA TANGAN */
+
+.signature-section {
+  border-top: 1px solid var(--border);
+  margin-top: 25px;
+  padding-top: 25px;
+}
+
+.signature-section > p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+  margin-bottom: 14px;
+}
+
+.signature-wrapper {
+  width: 100%;
+  border: 1px dashed #AAB8C9;
+  border-radius: 9px;
+  overflow: hidden;
+  background: #FFFFFF;
+  touch-action: none;
+}
+
+.signature-wrapper canvas {
+  display: block;
+  width: 100%;
+  height: 180px;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.signature-section .btn-secondary {
+  margin-top: 12px;
+}
+
+/* TOMBOL KIRIM */
+
+.respondent-submit {
+  border-top: 1px solid var(--border);
+  margin-top: 28px;
+  padding-top: 24px;
+  text-align: right;
+}
+
+.respondent-submit .btn-primary {
+  min-width: 180px;
+}
+
+.respondent-submit .btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* PESAN */
+
+.form-message {
+  padding: 12px 15px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.form-message.error {
+  color: var(--danger);
+  background: #FCE8E6;
+}
+
+.form-message.success {
+  color: var(--success);
+  background: #E7F6EC;
+}
+
+/* HALAMAN SUKSES */
+
+.success-card {
+  text-align: center;
+  padding: 40px 25px;
+}
+
+.success-card h2 {
+  color: var(--success);
+  margin-bottom: 15px;
+  font-size: 25px;
+}
+
+.success-card p {
+  color: var(--muted);
+  line-height: 1.7;
+  margin-bottom: 15px;
+}
+
+.success-card .btn-primary {
+  margin-top: 15px;
+}
+
+/* FOOTER RESPONDEN */
+
+.respondent-footer {
+  text-align: center;
+  padding: 22px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* RESPONSIVE RESPONDEN */
+
+@media (max-width: 600px) {
+
+  .respondent-header {
+    padding: 18px 20px;
+  }
+
+  .respondent-brand h1 {
+    font-size: 17px;
+  }
+
+  .respondent-container {
+    margin: 20px auto;
+    padding: 0 12px;
+  }
+
+  .respondent-card,
+  .success-card {
+    padding: 22px 17px;
+  }
+
+  .respondent-form-header h2 {
+    font-size: 21px;
+  }
+
+  .respondent-submit .btn-primary {
+    width: 100%;
+  }
+
+  .signature-wrapper canvas {
+    height: 150px;
+  }
+}
+
+/* CETAK BUKTI PENGIRIMAN */
+
+@media print {
+
+  body {
+    background: #FFFFFF;
+  }
+
+  .respondent-header,
+  .respondent-footer,
+  .respondent-submit,
+  #clearSignature,
+  #printReceipt {
+    display: none !important;
+  }
+
+  .respondent-container {
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  .respondent-card,
+  .success-card {
+    box-shadow: none;
+    border: none;
+  }
+}
+
+
   .stat-card {
     padding: 18px;
   }
