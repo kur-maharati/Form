@@ -141,12 +141,6 @@ function onMessage(event) {
     });
   }
 
-   async function submitResponse(payload) {
-    return post({
-      ...payload,
-      action: "submitResponse"
-    });
-  }
 
   return {
     ping,
