@@ -131,10 +131,28 @@ function onMessage(event) {
     });
   }
 
+   /**
+   * Mengirim jawaban formulir responden.
+   */
+  async function submitResponse(payload) {
+    return post({
+      ...payload,
+      action: "submitResponse"
+    });
+  }
+
+   async function submitResponse(payload) {
+    return post({
+      ...payload,
+      action: "submitResponse"
+    });
+  }
+
   return {
     ping,
     loginAdmin,
-    getAdminData
+    getAdminData,
+    submitResponse
   };
 
 })();
