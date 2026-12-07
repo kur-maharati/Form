@@ -794,30 +794,155 @@ button {
 }
 
 /* CETAK BUKTI PENGIRIMAN */
+/* Kop surat hanya tampil saat dicetak */
+.print-letterhead,
+.print-document-title,
+.print-letterhead-line {
+  display: none;
+}
+
+/* ==========================================
+   CETAK BUKTI PENGISIAN - A4
+========================================== */
+
+@page {
+  size: A4 portrait;
+  margin: 15mm;
+}
 
 @media print {
 
   body {
-    background: #FFFFFF;
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    font-family: Arial, sans-serif;
+    font-size: 11pt;
   }
 
+  /* Sembunyikan elemen yang tidak diperlukan */
   .respondent-header,
   .respondent-footer,
   .respondent-submit,
   #clearSignature,
-  #printReceipt {
+  #printReceipt,
+  #successPage > h2,
+  #successMessage {
     display: none !important;
   }
 
   .respondent-container {
-    max-width: 100%;
-    margin: 0;
-    padding: 0;
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
   .respondent-card,
   .success-card {
-    box-shadow: none;
-    border: none;
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+    background: #FFFFFF !important;
   }
+
+  /* KOP SURAT */
+  .print-letterhead {
+    display: grid !important;
+    grid-template-columns: 85px 1fr 105px;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 100px;
+    color: #000000;
+  }
+
+  .letterhead-logo-left,
+  .letterhead-logo-right {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .letterhead-logo-left img {
+    width: 75px;
+    height: 75px;
+    object-fit: contain;
+  }
+
+  .letterhead-logo-right img {
+    width: 100px;
+    max-height: 85px;
+    object-fit: contain;
+  }
+
+  .letterhead-identity {
+    text-align: center;
+    color: #000000;
+  }
+
+  .letterhead-identity h2 {
+    font-size: 17pt;
+    font-weight: bold;
+    margin: 0 0 5px;
+  }
+
+  .letterhead-identity p {
+    font-size: 7.5pt;
+    line-height: 1.4;
+    margin: 2px 0;
+  }
+
+  /* GARIS KOP */
+  .print-letterhead-line {
+    display: block !important;
+    width: 100%;
+    height: 3px;
+    background: #000000 !important;
+    margin: 8px 0 18px;
+  }
+
+  /* JUDUL DOKUMEN */
+  .print-document-title {
+    display: block !important;
+    text-align: center;
+    color: #000000;
+    margin-bottom: 20px;
+  }
+
+  .print-document-title h2 {
+    font-size: 14pt;
+    margin: 0 0 5px;
+    font-weight: bold;
+  }
+
+  .print-document-title h3 {
+    font-size: 11pt;
+    margin: 0;
+    font-weight: bold;
+  }
+
+  /* ISI BUKTI PENGISIAN */
+  #receiptInfo {
+    color: #000000 !important;
+    font-size: 10.5pt;
+    line-height: 1.5;
+  }
+
+  #receiptInfo img {
+    max-width: 180px;
+    max-height: 100px;
+    object-fit: contain;
+  }
+
+  /* Hindari pemotongan elemen saat cetak */
+  #receiptInfo img,
+  #receiptInfo table,
+  #receiptInfo .signature-section {
+    break-inside: avoid;
+  }
+
 }
