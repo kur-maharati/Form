@@ -1110,12 +1110,3 @@ button {
   margin-top: 3px;
 }
 
-@media print {
-  .print-letterhead {
-    transform: translateY(-10mm) !important;
-  }
-
-  .print-letterhead-line {
-    transform: translateY(-10mm) !important;
-  }
-}
