@@ -219,6 +219,7 @@ respondentForm.classList.remove("hidden");
     textarea.className = "form-input";
     textarea.name = "question_" + question.questionId;
     textarea.rows = 5;
+    textarea.required = !!question.required;
     textarea.dataset.questionId = question.questionId;
     textarea.dataset.type = "uraian";
     textarea.dataset.required = String(!!question.required);
