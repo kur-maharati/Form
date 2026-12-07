@@ -934,12 +934,35 @@ button {
     font-weight: bold;
   }
 
+   /* PEMBATAS DAFTAR PERTANYAAN */
+.receipt-answer-heading {
+  margin-top: 22px;
+  padding: 10px 0;
+  border-top: 2px solid #000000;
+  border-bottom: 1px solid #777777;
+}
+
+/* PEMBATAS SETIAP PERTANYAAN */
+.receipt-answer-item {
+  padding: 12px 0;
+  margin-bottom: 0;
+  border-bottom: 1px solid #B8B8B8;
+  break-inside: avoid;
+}
+
   /* ISI BUKTI PENGISIAN */
   #receiptInfo {
     color: #000000 !important;
     font-size: 10.5pt;
     line-height: 1.5;
   }
+
+   /* PEMBATAS IDENTITAS RESPONDEN */
+#receiptInfo .receipt-row {
+  padding: 7px 0;
+  margin: 0;
+  border-bottom: 1px solid #B8B8B8;
+}
 
   #receiptInfo img {
     max-width: 180px;
@@ -983,4 +1006,40 @@ button {
   overflow-wrap: anywhere;
   padding-left: 15px;
   color: #243247;
+}
+
+/* BLOK TANDA TANGAN PEMBUAT */
+
+.receipt-signature-block {
+  width: 100%;
+  margin-top: 35px;
+  margin-left: auto;
+  text-align: right;
+  page-break-inside: avoid;
+  break-inside: avoid;
+   border-top: 2px solid #000000;
+padding-top: 15px;
+}
+
+.receipt-maker-title {
+  margin-bottom: 5px;
+  color: #000000;
+}
+
+.receipt-signature-image {
+  display: block;
+  width: 180px;
+  height: 85px;
+  object-fit: contain;
+  margin-left: auto;
+}
+
+.receipt-maker-name {
+  display: inline-block;
+  min-width: 180px;
+  text-align: center;
+  font-weight: bold;
+  text-decoration: underline;
+  color: #000000;
+  margin-top: 3px;
 }
