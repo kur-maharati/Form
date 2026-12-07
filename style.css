@@ -1012,14 +1012,39 @@ button {
 
 .receipt-signature-block {
   width: 180px;
-  margin-top: 35px;
+  margin-top: 20px;
   margin-left: auto;
   margin-right: 0;
-  text-align: left;
+  text-align: left !important;
   page-break-inside: avoid;
   break-inside: avoid;
   border-top: 2px solid #000000;
-  padding-top: 15px;
+  padding-top: 10px;
+}
+
+.receipt-signature-block .receipt-maker-title {
+  display: block !important;
+  width: 180px !important;
+  text-align: left !important;
+  margin: 0 0 2px 0 !important;
+}
+
+.receipt-signature-block .receipt-signature-image {
+  display: block !important;
+  width: 180px !important;
+  height: 55px !important;
+  object-fit: contain;
+  object-position: left center;
+  margin: 0 !important;
+}
+
+.receipt-signature-block .receipt-maker-name {
+  display: block !important;
+  width: 180px !important;
+  text-align: left !important;
+  margin: 2px 0 0 0 !important;
+  font-weight: bold;
+  text-decoration: underline;
 }
 
 .receipt-signature-block .receipt-maker-title {
