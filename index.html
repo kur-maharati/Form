@@ -1,1 +1,181 @@
 
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Formulir Digital - SMK Maharati</title>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <main class="respondent-page">
+
+    <!-- HEADER SEKOLAH -->
+    <header class="respondent-header">
+      <div class="respondent-brand">
+        <div class="respondent-logo">M</div>
+
+        <div>
+          <h1>SMK MAHARATI</h1>
+          <p>Formulir Digital</p>
+        </div>
+      </div>
+    </header>
+
+
+    <!-- KONTEN FORMULIR -->
+    <section class="respondent-container">
+
+      <!-- STATUS PEMUATAN -->
+      <div id="loadingForm" class="loading">
+        Memuat formulir...
+      </div>
+
+      <!-- PESAN KESALAHAN -->
+      <div id="formError" class="form-message hidden"></div>
+
+      <!-- FORMULIR -->
+      <form id="respondentForm" class="respondent-card hidden">
+
+        <!-- JUDUL DAN DESKRIPSI -->
+        <div class="respondent-form-header">
+
+          <h2 id="formTitle">
+            Judul Formulir
+          </h2>
+
+          <p id="formDescription">
+            Deskripsi formulir
+          </p>
+
+        </div>
+
+
+        <!-- DAFTAR PERTANYAAN -->
+        <div id="questionContainer">
+          <!-- Pertanyaan dibuat melalui app.js -->
+        </div>
+
+
+        <!-- IDENTITAS RESPONDEN -->
+        <section class="respondent-identity">
+
+          <h3>Identitas Responden</h3>
+
+          <div class="form-group">
+            <label for="respondentName">
+              Nama Lengkap
+              <span class="required-mark">*</span>
+            </label>
+
+            <input
+              type="text"
+              id="respondentName"
+              name="respondentName"
+              placeholder="Masukkan nama lengkap"
+              required
+            >
+          </div>
+
+        </section>
+
+
+        <!-- TANDA TANGAN -->
+        <section class="signature-section">
+
+          <h3>Tanda Tangan Responden</h3>
+
+          <p>
+            Silakan bubuhkan tanda tangan pada area berikut.
+          </p>
+
+          <div class="signature-wrapper">
+
+            <canvas
+              id="signatureCanvas"
+              width="700"
+              height="250"
+            ></canvas>
+
+          </div>
+
+          <button
+            type="button"
+            id="clearSignature"
+            class="btn-secondary"
+          >
+            Hapus Tanda Tangan
+          </button>
+
+          <p id="signatureError" class="error-message"></p>
+
+        </section>
+
+
+        <!-- TOMBOL KIRIM -->
+        <div class="respondent-submit">
+
+          <div
+            id="submitMessage"
+            class="form-message hidden"
+          ></div>
+
+          <button
+            type="submit"
+            id="submitButton"
+            class="btn-primary"
+          >
+            Kirim Jawaban
+          </button>
+
+        </div>
+
+      </form>
+
+
+      <!-- PESAN SUKSES -->
+      <section id="successPage" class="success-card hidden">
+
+        <h2>Terima Kasih!</h2>
+
+        <p id="successMessage">
+          Respons Anda berhasil dikirim.
+        </p>
+
+        <p id="receiptInfo"></p>
+
+        <button
+          type="button"
+          id="printReceipt"
+          class="btn-primary"
+        >
+          Cetak Bukti Pengiriman
+        </button>
+
+      </section>
+
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer class="respondent-footer">
+      &copy; 2026 SMK Maharati
+      <br>
+      Formulir Digital
+    </footer>
+
+  </main>
+
+
+  <!-- JAVASCRIPT -->
+  <script src="config.js"></script>
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+
+</body>
+</html>
+
