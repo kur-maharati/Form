@@ -1022,9 +1022,32 @@ button {
   padding-top: 15px;
 }
 
-.receipt-maker-title {
-  text-align: left;
-  margin: 0 0 5px;
+.receipt-signature-block .receipt-maker-title {
+  display: block !important;
+  width: 180px !important;
+  text-align: left !important;
+  margin: 0 0 5px 0 !important;
+  padding: 0 !important;
+  color: #000000 !important;
+}
+
+.receipt-signature-block .receipt-signature-image {
+  display: block !important;
+  width: 180px !important;
+  height: 85px !important;
+  object-fit: contain;
+  object-position: left center;
+  margin: 0 !important;
+}
+
+.receipt-signature-block .receipt-maker-name {
+  display: block !important;
+  width: 180px !important;
+  text-align: left !important;
+  margin: 3px 0 0 0 !important;
+  padding: 0 !important;
+  font-weight: bold;
+  text-decoration: underline;
 }
 
 .receipt-signature-image {
@@ -1042,11 +1065,6 @@ button {
   font-weight: bold;
   text-decoration: underline;
   margin-top: 3px;
-}
-
-.receipt-maker-title {
-  margin-bottom: 5px;
-  color: #000000;
 }
 
 .receipt-signature-image {
