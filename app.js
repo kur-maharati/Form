@@ -589,7 +589,8 @@ respondentForm.classList.remove("hidden");
   // ==========================================
 
 
-function showSuccess(result, name) {
+
+function showSuccess(result, name, answers) {
   // Sembunyikan formulir responden
   respondentForm.hidden = true;
   respondentForm.classList.add("hidden");
@@ -598,15 +599,17 @@ function showSuccess(result, name) {
   successPage.hidden = false;
   successPage.classList.remove("hidden");
 
-  // Tampilkan pesan keberhasilan
+  // Pesan keberhasilan
   successMessage.textContent =
-    result?.message ||
-    "Jawaban Anda berhasil dikirim.";
+    result?.message || "Jawaban Anda berhasil dikirim.";
 
-  // Kosongkan informasi bukti pengisian sebelumnya
+  // Kosongkan bukti sebelumnya
   receiptInfo.innerHTML = "";
 
-  // Data bukti pengisian
+  // ==========================================
+  // IDENTITAS RESPONDEN
+  // ==========================================
+
   const details = [
     ["Nama Responden", name],
     ["Formulir", currentForm.title || "-"],
@@ -619,36 +622,67 @@ function showSuccess(result, name) {
     ]
   ];
 
-  // Tampilkan informasi bukti pengisian
   details.forEach(([label, value]) => {
     const row = createElement("p", "receipt-row");
 
-    const strong = createElement(
-      "strong",
-      "",
-      label + ": "
-    );
-
-    const span = createElement(
-      "span",
-      "",
-      value
-    );
+    const strong = createElement("strong", "", label + ": ");
+    const span = createElement("span", "", value);
 
     row.appendChild(strong);
     row.appendChild(span);
-
     receiptInfo.appendChild(row);
   });
 
-  // Judul tanda tangan
+  // ==========================================
+  // DAFTAR PERTANYAAN DAN JAWABAN
+  // ==========================================
+
+  const answerHeading = createElement(
+    "h3",
+    "receipt-answer-heading",
+    "DAFTAR PERTANYAAN DAN JAWABAN"
+  );
+
+  receiptInfo.appendChild(answerHeading);
+
+  currentQuestions.forEach((question, index) => {
+    const questionId = String(question.questionId);
+    const answer = answers?.[questionId];
+
+    const item = createElement("div", "receipt-answer-item");
+
+    const questionText = createElement(
+      "p",
+      "receipt-question",
+      (index + 1) + ". " + question.question
+    );
+
+    const answerText = createElement(
+      "p",
+      "receipt-answer",
+      Array.isArray(answer)
+        ? (answer.length ? answer.join(", ") : "-")
+        : (answer === undefined || answer === null || answer === ""
+            ? "-"
+            : String(answer))
+    );
+
+    item.appendChild(questionText);
+    item.appendChild(answerText);
+
+    receiptInfo.appendChild(item);
+  });
+
+  // ==========================================
+  // TANDA TANGAN RESPONDEN
+  // ==========================================
+
   const signatureTitle = createElement(
     "p",
     "receipt-signature-title",
     "Tanda Tangan Responden"
   );
 
-  // Gambar tanda tangan
   const signatureImage = document.createElement("img");
 
   signatureImage.src = signatureData;
@@ -665,6 +699,7 @@ function showSuccess(result, name) {
     behavior: "smooth"
   });
 }
+
 
 
   // ==========================================
