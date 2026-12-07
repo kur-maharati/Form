@@ -1056,15 +1056,6 @@ button {
   color: #000000 !important;
 }
 
-@media print {
-  .print-letterhead {
-    transform: translateY(-15mm) !important;
-  }
-
-  .print-letterhead-line {
-    transform: translateY(-15mm) !important;
-  }
-}
 .receipt-signature-block .receipt-signature-image {
   display: block !important;
   width: 180px !important;
@@ -1117,4 +1108,14 @@ button {
   text-decoration: underline;
   color: #000000;
   margin-top: 3px;
+}
+
+@media print {
+  .print-letterhead {
+    transform: translateY(-5mm) !important;
+  }
+
+  .print-letterhead-line {
+    transform: translateY(-5mm) !important;
+  }
 }
