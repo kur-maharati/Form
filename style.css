@@ -799,7 +799,7 @@ button {
 
 @page {
   size: A4 portrait;
-  margin: 40mm 15mm 15mm 15mm;
+  margin: 15mm;
 }
 
 @media print {
