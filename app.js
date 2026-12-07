@@ -663,24 +663,40 @@ function showSuccess(result, name, answers) {
     receiptInfo.appendChild(item);
   });
 
-  // TANDA TANGAN RESPONDEN
-  const signatureTitle = createElement(
+  
+  // ==========================================
+  // TANDA TANGAN PEMBUAT
+  // ==========================================
+
+  const signatureBlock = createElement(
+    "div",
+    "receipt-signature-block"
+  );
+
+  const makerTitle = createElement(
     "p",
-    "receipt-signature-title",
-    "Tanda Tangan Responden"
+    "receipt-maker-title",
+    "Pembuat,"
   );
 
   const signatureImage = document.createElement("img");
 
   signatureImage.src = signatureData;
-  signatureImage.alt = "Tanda tangan responden";
-  signatureImage.style.width = "280px";
-  signatureImage.style.height = "120px";
-  signatureImage.style.objectFit = "contain";
-  signatureImage.style.display = "block";
+  signatureImage.alt = "Tanda tangan pembuat";
+  signatureImage.className = "receipt-signature-image";
 
-  receiptInfo.appendChild(signatureTitle);
-  receiptInfo.appendChild(signatureImage);
+  const makerName = createElement(
+    "p",
+    "receipt-maker-name",
+    name
+  );
+
+  signatureBlock.appendChild(makerTitle);
+  signatureBlock.appendChild(signatureImage);
+  signatureBlock.appendChild(makerName);
+
+  receiptInfo.appendChild(signatureBlock);
+
 
   window.scrollTo({
     top: 0,
