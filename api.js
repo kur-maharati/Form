@@ -56,29 +56,37 @@ const MaharatiAPI = (() => {
         else resolve(result);
       }
 
-      function onMessage(event) {
-        // Hanya menerima pesan dari iframe permintaan ini.
+      
+function onMessage(event) {
+  console.log("[API] Pesan masuk:", event.origin, event.data);
 
-        // Batasi asal pesan ke domain HTTPS Google.
-        const trustedOrigin =
-          event.origin === "https://script.google.com" ||
-          event.origin.endsWith(".googleusercontent.com");
+  const trustedOrigin =
+    event.origin === "https://script.google.com" ||
+    event.origin.endsWith(".googleusercontent.com");
 
-        if (!trustedOrigin) return;
+  console.log("[API] Origin dipercaya:", trustedOrigin);
 
-        const data = event.data;
+  if (!trustedOrigin) return;
 
-        if (!data || typeof data.success !== "boolean") {
-          return;
-        }
+  const data = event.data;
 
-        if (!data.success) {
-          finish(new Error(data.message || "Permintaan gagal."));
-          return;
-        }
+  console.log("[API] Format success:", data?.success);
 
-        finish(null, data.data);
-      }
+  if (!data || typeof data.success !== "boolean") {
+    console.warn("[API] Format respons tidak valid.");
+    return;
+  }
+
+  if (!data.success) {
+    finish(new Error(data.message || "Permintaan gagal."));
+    return;
+  }
+
+  console.log("[API] Respons diteruskan ke admin.js:", data.data);
+
+  finish(null, data.data);
+}
+
 
       window.addEventListener("message", onMessage);
 
