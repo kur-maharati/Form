@@ -1,1 +1,147 @@
 
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#17365D">
+  <title>Admin | Formulir Digital SMK Maharati</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="app">
+
+    <!-- HALAMAN LOGIN -->
+    <section id="loginPage" class="login-page">
+      <div class="login-card">
+
+        <div class="brand-logo">M</div>
+
+        <h1>SMK MAHARATI</h1>
+        <p class="subtitle">Formulir Digital</p>
+
+        <div class="login-divider"></div>
+
+        <h2>Login Administrator</h2>
+        <p class="muted">Silakan masukkan password admin.</p>
+
+        <form id="loginForm">
+          <label for="adminPassword">Password Admin</label>
+
+          <input
+            type="password"
+            id="adminPassword"
+            placeholder="Masukkan password"
+            autocomplete="current-password"
+            required
+          >
+
+          <p id="loginError" class="error-message"></p>
+
+          <button type="submit" id="loginButton" class="btn-primary">
+            Masuk ke Dashboard
+          </button>
+        </form>
+
+        <p class="login-footer">
+          © 2026 SMK Maharati
+        </p>
+
+      </div>
+    </section>
+
+
+    <!-- HALAMAN DASHBOARD -->
+    <section id="dashboardPage" class="dashboard-page hidden">
+
+      <header class="dashboard-header">
+        <div>
+          <h1>SMK MAHARATI</h1>
+          <p>Dashboard Formulir Digital</p>
+        </div>
+
+        <button id="logoutButton" class="btn-logout">
+          Keluar
+        </button>
+      </header>
+
+
+      <main class="dashboard-content">
+
+        <div class="welcome-section">
+          <div>
+            <h2>Dashboard Administrator</h2>
+            <p class="muted">
+              Kelola formulir dan pantau respons yang masuk.
+            </p>
+          </div>
+
+          <button id="addFormButton" class="btn-primary">
+            + Buat Formulir
+          </button>
+        </div>
+
+
+        <!-- RINGKASAN -->
+        <div class="stats-grid">
+
+          <div class="stat-card">
+            <span>Total Formulir</span>
+            <strong id="totalForms">0</strong>
+          </div>
+
+          <div class="stat-card">
+            <span>Total Pertanyaan</span>
+            <strong id="totalQuestions">0</strong>
+          </div>
+
+          <div class="stat-card">
+            <span>Total Respons</span>
+            <strong id="totalResponses">0</strong>
+          </div>
+
+        </div>
+
+
+        <!-- DAFTAR FORMULIR -->
+        <section class="content-card">
+
+          <div class="section-heading">
+            <div>
+              <h2>Daftar Formulir</h2>
+              <p class="muted">
+                Seluruh formulir yang tersimpan di database.
+              </p>
+            </div>
+
+            <button id="refreshButton" class="btn-secondary">
+              Muat Ulang
+            </button>
+          </div>
+
+          <div id="formList">
+            <div class="loading">
+              Memuat data formulir...
+            </div>
+          </div>
+
+        </section>
+
+      </main>
+
+      <footer class="dashboard-footer">
+        Formulir Digital SMK Maharati
+      </footer>
+
+    </section>
+
+  </div>
+
+  <script src="config.js"></script>
+  <script src="api.js"></script>
+  <script src="admin.js"></script>
+
+</body>
+</html>
+
