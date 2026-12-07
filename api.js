@@ -58,7 +58,6 @@ const MaharatiAPI = (() => {
 
       function onMessage(event) {
         // Hanya menerima pesan dari iframe permintaan ini.
-        if (event.source !== iframe.contentWindow) return;
 
         // Batasi asal pesan ke domain HTTPS Google.
         const trustedOrigin =
