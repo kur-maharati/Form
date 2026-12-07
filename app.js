@@ -588,64 +588,84 @@ respondentForm.classList.remove("hidden");
   // 11. HALAMAN BERHASIL DAN BUKTI PENGISIAN
   // ==========================================
 
-  function showSuccess(result, name) {
-    respondentForm.hidden = true;
-respondentForm.classList.add("hidden");
 
-successPage.hidden = false;
-successPage.classList.remove("hidden");
+function showSuccess(result, name) {
+  // Sembunyikan formulir responden
+  respondentForm.hidden = true;
+  respondentForm.classList.add("hidden");
 
-    successMessage.textContent =
-      result?.message ||
-      "Jawaban Anda berhasil dikirim.";
+  // Tampilkan halaman konfirmasi
+  successPage.hidden = false;
+  successPage.classList.remove("hidden");
 
-    receiptInfo.innerHTML = "";
+  // Tampilkan pesan keberhasilan
+  successMessage.textContent =
+    result?.message ||
+    "Jawaban Anda berhasil dikirim.";
 
-    const details = [
-      ["Nama Responden", name],
-      ["Formulir", currentForm.title || "-"],
-      ["ID Respons", result?.responseId || "-"],
-      [
-        "Waktu Pengiriman",
-        result?.submittedAt
-          ? new Date(result.submittedAt).toLocaleString("id-ID")
-          : new Date().toLocaleString("id-ID")
-      ]
-    ];
+  // Kosongkan informasi bukti pengisian sebelumnya
+  receiptInfo.innerHTML = "";
 
-    details.forEach(([label, value]) => {
-      const row = createElement("p", "receipt-row");
+  // Data bukti pengisian
+  const details = [
+    ["Nama Responden", name],
+    ["Formulir", currentForm.title || "-"],
+    ["ID Respons", result?.responseId || "-"],
+    [
+      "Waktu Pengiriman",
+      result?.submittedAt
+        ? new Date(result.submittedAt).toLocaleString("id-ID")
+        : new Date().toLocaleString("id-ID")
+    ]
+  ];
 
-      const strong = createElement("strong", "", label + ": ");
-      const span = createElement("span", "", value);
+  // Tampilkan informasi bukti pengisian
+  details.forEach(([label, value]) => {
+    const row = createElement("p", "receipt-row");
 
-      row.appendChild(strong);
-      row.appendChild(span);
-
-      receiptInfo.appendChild(row);
-    });
-
-    const signatureTitle = createElement(
-      "p",
-      "receipt-signature-title",
-      "Tanda Tangan Responden"
+    const strong = createElement(
+      "strong",
+      "",
+      label + ": "
     );
 
-    const signatureImage = document.createElement("img");
+    const span = createElement(
+      "span",
+      "",
+      value
+    );
 
-    signatureImage.src = signatureData;
-    signatureImage.alt = "Tanda tangan responden";
-    signatureImage.style.maxWidth = "280px";
-    signatureImage.style.maxHeight = "120px";
+    row.appendChild(strong);
+    row.appendChild(span);
 
-    receiptInfo.appendChild(signatureTitle);
-    receiptInfo.appendChild(signatureImage);
+    receiptInfo.appendChild(row);
+  });
 
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth"
-    });
-  }
+  // Judul tanda tangan
+  const signatureTitle = createElement(
+    "p",
+    "receipt-signature-title",
+    "Tanda Tangan Responden"
+  );
+
+  // Gambar tanda tangan
+  const signatureImage = document.createElement("img");
+
+  signatureImage.src = signatureData;
+  signatureImage.alt = "Tanda tangan responden";
+  signatureImage.style.maxWidth = "280px";
+  signatureImage.style.maxHeight = "120px";
+
+  receiptInfo.appendChild(signatureTitle);
+  receiptInfo.appendChild(signatureImage);
+
+  // Kembali ke bagian atas halaman
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+}
+
 
   // ==========================================
   // 12. CETAK BUKTI PENGISIAN
