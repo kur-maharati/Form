@@ -520,22 +520,6 @@ button {
   flex: 1;
 }
 
-/* Sembunyikan formulir asli */
-#respondentForm {
-  display: none !important;
-}
-
-/* Cetak hanya halaman bukti pengisian */
-#successPage {
-  display: block !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  box-shadow: none !important;
-  border: none !important;
-  background: #FFFFFF !important;
-}
 
 /* JUDUL FORMULIR */
 
@@ -845,17 +829,22 @@ button {
     padding: 0 !important;
   }
 
-  .respondent-card,
-  .success-card {
-    display: block !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    box-shadow: none !important;
-    border: none !important;
-    background: #FFFFFF !important;
-  }
+/* Sembunyikan formulir saat dicetak */
+#respondentForm {
+  display: none !important;
+}
+
+/* Tampilkan hanya bukti pengisian */
+#successPage {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  border: none !important;
+  background: #FFFFFF !important;
+}
 
   /* KOP SURAT */
 .print-letterhead {
