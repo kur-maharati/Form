@@ -200,8 +200,13 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     loadingForm.hidden = true;
-    formError.hidden = true;
-    respondentForm.hidden = false;
+loadingForm.classList.add("hidden");
+
+formError.hidden = true;
+formError.classList.add("hidden");
+
+respondentForm.hidden = false;
+respondentForm.classList.remove("hidden");
   }
 
   // ==========================================
