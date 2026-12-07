@@ -590,7 +590,10 @@ respondentForm.classList.remove("hidden");
 
   function showSuccess(result, name) {
     respondentForm.hidden = true;
-    successPage.hidden = false;
+respondentForm.classList.add("hidden");
+
+successPage.hidden = false;
+successPage.classList.remove("hidden");
 
     successMessage.textContent =
       result?.message ||
