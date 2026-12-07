@@ -1,115 +1,70 @@
 
 /**
- * =====================================================
+ * APLIKASI RESPONDEN
  * FORMULIR DIGITAL SMK MAHARATI
- * APP.JS
- * HALAMAN RESPONDEN
- * =====================================================
  */
 
-(() => {
-  "use strict";
-
-  // ===================================================
-  // 1. ELEMEN HALAMAN
-  // ===================================================
-
+document.addEventListener("DOMContentLoaded", () => {
   const loadingForm = document.getElementById("loadingForm");
   const formError = document.getElementById("formError");
   const respondentForm = document.getElementById("respondentForm");
-
-  const formTitle = document.getElementById("formTitle");
-  const formDescription = document.getElementById("formDescription");
   const questionContainer = document.getElementById("questionContainer");
+
+  const respondentName = document.getElementById("respondentName");
+  const signatureCanvas = document.getElementById("signatureCanvas");
+  const clearSignature = document.getElementById("clearSignature");
+  const signatureError = document.getElementById("signatureError");
 
   const submitButton = document.getElementById("submitButton");
   const submitMessage = document.getElementById("submitMessage");
 
-  // ===================================================
-  // 2. MENGAMBIL ID FORMULIR DARI URL
-  // ===================================================
+  const successPage = document.getElementById("successPage");
+  const successMessage = document.getElementById("successMessage");
+  const receiptInfo = document.getElementById("receiptInfo");
+  const printReceipt = document.getElementById("printReceipt");
 
-  const urlParams = new URLSearchParams(window.location.search);
-  const formId = urlParams.get("form");
+  let currentForm = null;
+  let currentQuestions = [];
+  let signatureData = "";
+  let isDrawing = false;
+  let hasSignature = false;
 
-  // ===================================================
-  // 3. MENAMPILKAN PESAN
-  // ===================================================
+  const params = new URLSearchParams(window.location.search);
+  const formId = params.get("form");
+
+  // ==========================================
+  // 1. FUNGSI UMUM
+  // ==========================================
 
   function showError(message) {
-    loadingForm.classList.add("hidden");
-    respondentForm.classList.add("hidden");
-
+    loadingForm.hidden = true;
+    formError.hidden = false;
     formError.textContent = message;
-    formError.classList.remove("hidden");
-    formError.classList.add("error");
   }
 
-  // ===================================================
-  // 4. MENGAMBIL DATA FORMULIR DENGAN JSONP
-  // ===================================================
-
-  function getPublicForm(id) {
-    return new Promise((resolve, reject) => {
-
-      const callbackName =
-        "maharatiFormCallback_" +
-        Date.now() +
-        "_" +
-        Math.random().toString(36).slice(2);
-
-      const script = document.createElement("script");
-
-      const url = new URL(APP_CONFIG.API_URL);
-
-      url.searchParams.set("action", "publicForm");
-      url.searchParams.set("form", id);
-      url.searchParams.set("callback", callbackName);
-
-      let finished = false;
-
-      const timeout = setTimeout(() => {
-        finish(new Error("Koneksi formulir mengalami timeout."));
-      }, 20000);
-
-      function cleanup() {
-        clearTimeout(timeout);
-        script.remove();
-        delete window[callbackName];
-      }
-
-      function finish(error, result) {
-        if (finished) return;
-
-        finished = true;
-        cleanup();
-
-        if (error) {
-          reject(error);
-        } else {
-          resolve(result);
-        }
-      }
-
-      window[callbackName] = function(data) {
-        finish(null, data);
-      };
-
-      script.src = url.toString();
-
-      script.onerror = function() {
-        finish(
-          new Error("Gagal mengambil data formulir dari server.")
-        );
-      };
-
-      document.head.appendChild(script);
-    });
+  function normalizeType(type) {
+    return String(type || "")
+      .toLowerCase()
+      .trim();
   }
 
-  // ===================================================
-  // 5. MEMBUAT ELEMEN HTML
-  // ===================================================
+  function countWords(value) {
+    const text = String(value || "").trim();
+
+    if (!text) return 0;
+
+    return text.split(/\s+/).length;
+  }
+
+  function getMinimumWords(question) {
+    const value = Number(question.minWords);
+
+    if (Number.isFinite(value) && value > 0) {
+      return value;
+    }
+
+    return 500;
+  }
 
   function createElement(tag, className, text) {
     const element = document.createElement(tag);
@@ -118,185 +73,244 @@
       element.className = className;
     }
 
-    if (text !== undefined && text !== null) {
+    if (text !== undefined) {
       element.textContent = text;
     }
 
     return element;
   }
 
-  // ===================================================
-  // 6. MENAMPILKAN PERTANYAAN URAIAN
-  // ===================================================
+  // ==========================================
+  // 2. MEMUAT DATA FORMULIR
+  // ==========================================
 
-  function renderEssay(question, index) {
-
-    const wrapper = createElement("div", "form-group");
-
-    const inputId = "question_" + index;
-
-    const label = createElement(
-      "label",
-      "",
-      question.question
-    );
-
-    label.htmlFor = inputId;
-
-    if (question.required) {
-      const required = createElement(
-        "span",
-        "required-mark",
-        " *"
-      );
-
-      label.appendChild(required);
+  function loadPublicForm() {
+    if (!formId) {
+      showError("ID formulir tidak ditemukan. Periksa kembali tautan formulir.");
+      return;
     }
 
-    const textarea = document.createElement("textarea");
+    const callbackName =
+      "maharatiFormCallback_" +
+      Date.now() +
+      "_" +
+      Math.random().toString(36).slice(2);
 
-    textarea.id = inputId;
-    textarea.name = question.questionId;
-    textarea.dataset.questionId = question.questionId;
-    textarea.dataset.type = question.type;
-    textarea.placeholder = "Tuliskan jawaban Anda...";
-    textarea.rows = 5;
-    textarea.required = Boolean(question.required);
+    const script = document.createElement("script");
 
-    wrapper.appendChild(label);
-    wrapper.appendChild(textarea);
+    const url = new URL(APP_CONFIG.API_URL);
 
-    if (question.minWords > 0) {
-      const note = createElement(
-        "p",
-        "muted",
-        "Minimal " + question.minWords + " kata."
+    url.searchParams.set("action", "publicForm");
+    url.searchParams.set("form", formId);
+    url.searchParams.set("callback", callbackName);
+
+    window[callbackName] = function (data) {
+      delete window[callbackName];
+      script.remove();
+
+      if (!data || !data.success) {
+        showError(
+          data?.message || "Formulir tidak dapat dimuat."
+        );
+        return;
+      }
+
+      currentForm = data.form;
+      currentQuestions = Array.isArray(data.questions)
+        ? data.questions
+        : [];
+
+      renderForm();
+    };
+
+    script.onerror = function () {
+      delete window[callbackName];
+      script.remove();
+
+      showError(
+        "Gagal menghubungi server. Periksa koneksi internet Anda."
       );
+    };
 
-      note.style.marginTop = "7px";
-      wrapper.appendChild(note);
-    }
+    script.src = url.toString();
 
-    return wrapper;
+    document.body.appendChild(script);
   }
 
-  // ===================================================
-  // 7. MENAMPILKAN PILIHAN GANDA
-  // ===================================================
+  // ==========================================
+  // 3. MENAMPILKAN FORMULIR
+  // ==========================================
 
-  function renderMultipleChoice(question, index) {
-
-    const wrapper = createElement("div", "form-group");
-
-    const label = createElement(
-      "label",
-      "",
-      question.question
-    );
-
-    if (question.required) {
-      label.appendChild(
-        createElement("span", "required-mark", " *")
-      );
+  function renderForm() {
+    if (!currentForm) {
+      showError("Data formulir tidak tersedia.");
+      return;
     }
 
-    const choiceList = createElement("div", "choice-list");
+    document.getElementById("formTitle").textContent =
+      currentForm.title || "Formulir SMK Maharati";
 
-    (question.options || []).forEach((option, optionIndex) => {
+    document.getElementById("formDescription").textContent =
+      currentForm.description || "";
 
-      const choice = createElement("label", "choice-item");
+    questionContainer.innerHTML = "";
+
+    currentQuestions.forEach((question, index) => {
+      const group = createElement("div", "form-group");
+
+      const label = createElement(
+        "label",
+        "question-label",
+        (index + 1) + ". " + (question.question || "Pertanyaan")
+      );
+
+      if (question.required) {
+        const required = createElement(
+          "span",
+          "required-mark",
+          " *"
+        );
+
+        label.appendChild(required);
+      }
+
+      group.appendChild(label);
+
+      const type = normalizeType(question.type);
+
+      if (type === "uraian") {
+        renderEssay(group, question);
+      } else if (type === "pilihan ganda") {
+        renderRadio(group, question);
+      } else if (type === "kotak centang") {
+        renderCheckbox(group, question);
+      } else if (type === "dropdown") {
+        renderDropdown(group, question);
+      } else {
+        group.appendChild(
+          createElement(
+            "p",
+            "form-message",
+            "Jenis pertanyaan belum didukung: " + question.type
+          )
+        );
+      }
+
+      questionContainer.appendChild(group);
+    });
+
+    loadingForm.hidden = true;
+    formError.hidden = true;
+    respondentForm.hidden = false;
+  }
+
+  // ==========================================
+  // 4. PERTANYAAN URAIAN
+  // ==========================================
+
+  function renderEssay(group, question) {
+    const textarea = document.createElement("textarea");
+
+    textarea.className = "form-input";
+    textarea.name = "question_" + question.questionId;
+    textarea.rows = 5;
+    textarea.dataset.questionId = question.questionId;
+    textarea.dataset.type = "uraian";
+    textarea.dataset.required = String(!!question.required);
+
+    const minimum = getMinimumWords(question);
+
+    textarea.placeholder =
+      "Tuliskan jawaban Anda di sini...";
+
+    group.appendChild(textarea);
+
+    const hint = createElement(
+      "small",
+      "form-hint",
+      "Minimal " + minimum + " kata."
+    );
+
+    group.appendChild(hint);
+  }
+
+  // ==========================================
+  // 5. PERTANYAAN PILIHAN GANDA
+  // ==========================================
+
+  function renderRadio(group, question) {
+    const list = createElement("div", "choice-list");
+
+    const options = Array.isArray(question.options)
+      ? question.options
+      : [];
+
+    options.forEach((option, index) => {
+      const item = createElement("label", "choice-item");
 
       const input = document.createElement("input");
 
       input.type = "radio";
-      input.name = question.questionId;
+      input.name = "question_" + question.questionId;
       input.value = option;
       input.dataset.questionId = question.questionId;
-      input.dataset.type = question.type;
-      input.required = Boolean(question.required);
+      input.dataset.type = "radio";
+      input.required = !!question.required;
 
       const text = createElement("span", "", option);
 
-      choice.appendChild(input);
-      choice.appendChild(text);
-
-      choiceList.appendChild(choice);
+      item.appendChild(input);
+      item.appendChild(text);
+      list.appendChild(item);
     });
 
-    wrapper.appendChild(label);
-    wrapper.appendChild(choiceList);
-
-    return wrapper;
+    group.appendChild(list);
   }
 
-  // ===================================================
-  // 8. MENAMPILKAN KOTAK CENTANG
-  // ===================================================
+  // ==========================================
+  // 6. PERTANYAAN KOTAK CENTANG
+  // ==========================================
 
-  function renderCheckbox(question, index) {
+  function renderCheckbox(group, question) {
+    const list = createElement("div", "choice-list");
 
-    const wrapper = createElement("div", "form-group");
+    const options = Array.isArray(question.options)
+      ? question.options
+      : [];
 
-    const label = createElement(
-      "label",
-      "",
-      question.question
-    );
-
-    if (question.required) {
-      label.appendChild(
-        createElement("span", "required-mark", " *")
-      );
-    }
-
-    const choiceList = createElement("div", "choice-list");
-
-    (question.options || []).forEach(option => {
-
-      const choice = createElement("label", "choice-item");
+    options.forEach((option) => {
+      const item = createElement("label", "choice-item");
 
       const input = document.createElement("input");
 
       input.type = "checkbox";
-      input.name = question.questionId;
+      input.name = "question_" + question.questionId;
       input.value = option;
       input.dataset.questionId = question.questionId;
-      input.dataset.type = question.type;
+      input.dataset.type = "checkbox";
 
       const text = createElement("span", "", option);
 
-      choice.appendChild(input);
-      choice.appendChild(text);
-
-      choiceList.appendChild(choice);
+      item.appendChild(input);
+      item.appendChild(text);
+      list.appendChild(item);
     });
 
-    wrapper.appendChild(label);
-    wrapper.appendChild(choiceList);
-
-    return wrapper;
+    group.appendChild(list);
   }
 
-  // ===================================================
-  // 9. MENAMPILKAN DROPDOWN
-  // ===================================================
+  // ==========================================
+  // 7. PERTANYAAN DROPDOWN
+  // ==========================================
 
-  function renderDropdown(question, index) {
-
-    const wrapper = createElement("div", "form-group");
-
-    const label = createElement(
-      "label",
-      "",
-      question.question
-    );
-
+  function renderDropdown(group, question) {
     const select = document.createElement("select");
 
-    select.name = question.questionId;
+    select.className = "form-input";
+    select.name = "question_" + question.questionId;
     select.dataset.questionId = question.questionId;
-    select.dataset.type = question.type;
-    select.required = Boolean(question.required);
+    select.dataset.type = "dropdown";
+    select.required = !!question.required;
 
     const placeholder = document.createElement("option");
 
@@ -307,8 +321,11 @@
 
     select.appendChild(placeholder);
 
-    (question.options || []).forEach(option => {
+    const options = Array.isArray(question.options)
+      ? question.options
+      : [];
 
+    options.forEach((option) => {
       const item = document.createElement("option");
 
       item.value = option;
@@ -317,159 +334,323 @@
       select.appendChild(item);
     });
 
-    if (question.required) {
-      label.appendChild(
-        createElement("span", "required-mark", " *")
-      );
-    }
-
-    wrapper.appendChild(label);
-    wrapper.appendChild(select);
-
-    return wrapper;
+    group.appendChild(select);
   }
 
-  // ===================================================
-  // 10. MEMILIH JENIS PERTANYAAN
-  // ===================================================
+  // ==========================================
+  // 8. TANDA TANGAN DIGITAL
+  // ==========================================
 
-  function renderQuestion(question, index) {
+  if (signatureCanvas) {
+    const ctx = signatureCanvas.getContext("2d");
 
-    switch (question.type) {
+    ctx.lineWidth = 3;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "#172554";
 
-      case "Uraian":
-        return renderEssay(question, index);
+    function getPointerPosition(event) {
+      const rect = signatureCanvas.getBoundingClientRect();
 
-      case "Pilihan ganda":
-        return renderMultipleChoice(question, index);
+      return {
+        x:
+          (event.clientX - rect.left) *
+          (signatureCanvas.width / rect.width),
 
-      case "Kotak centang":
-        return renderCheckbox(question, index);
-
-      case "Dropdown":
-        return renderDropdown(question, index);
-
-      default:
-        console.warn(
-          "Jenis pertanyaan belum dikenali:",
-          question.type
-        );
-
-        return createElement(
-          "div",
-          "form-group",
-          "Jenis pertanyaan tidak didukung: " + question.type
-        );
-    }
-  }
-
-  // ===================================================
-  // 11. MENAMPILKAN SELURUH FORMULIR
-  // ===================================================
-
-  function renderForm(data) {
-
-    if (!data || !data.success || !data.form) {
-      throw new Error(
-        data?.message || "Data formulir tidak ditemukan."
-      );
+        y:
+          (event.clientY - rect.top) *
+          (signatureCanvas.height / rect.height)
+      };
     }
 
-    const form = data.form;
-    const questions = data.questions || [];
+    signatureCanvas.addEventListener(
+      "pointerdown",
+      function (event) {
+        event.preventDefault();
 
-    formTitle.textContent = form.title || "Formulir Digital";
+        isDrawing = true;
+        hasSignature = true;
 
-    formDescription.textContent =
-      form.description || "";
+        signatureCanvas.setPointerCapture(event.pointerId);
 
-    document.title =
-      (form.title || "Formulir Digital") + " - SMK Maharati";
+        const position = getPointerPosition(event);
 
-    questionContainer.innerHTML = "";
+        ctx.beginPath();
+        ctx.moveTo(position.x, position.y);
+      }
+    );
 
-    if (!questions.length) {
-      questionContainer.appendChild(
-        createElement(
-          "div",
-          "empty-state",
-          "Belum ada pertanyaan pada formulir ini."
-        )
-      );
-    } else {
+    signatureCanvas.addEventListener(
+      "pointermove",
+      function (event) {
+        if (!isDrawing) return;
 
-      questions.forEach((question, index) => {
+        event.preventDefault();
 
-        const questionElement = renderQuestion(
-          question,
-          index + 1
+        const position = getPointerPosition(event);
+
+        ctx.lineTo(position.x, position.y);
+        ctx.stroke();
+      }
+    );
+
+    function stopDrawing() {
+      if (!isDrawing) return;
+
+      isDrawing = false;
+      ctx.closePath();
+    }
+
+    signatureCanvas.addEventListener(
+      "pointerup",
+      stopDrawing
+    );
+
+    signatureCanvas.addEventListener(
+      "pointercancel",
+      stopDrawing
+    );
+
+    signatureCanvas.addEventListener(
+      "pointerleave",
+      stopDrawing
+    );
+
+    if (clearSignature) {
+      clearSignature.addEventListener("click", function () {
+        ctx.clearRect(
+          0,
+          0,
+          signatureCanvas.width,
+          signatureCanvas.height
         );
 
-        questionContainer.appendChild(questionElement);
+        hasSignature = false;
+        signatureData = "";
 
+        if (signatureError) {
+          signatureError.textContent = "";
+        }
       });
-
     }
-
-    loadingForm.classList.add("hidden");
-    formError.classList.add("hidden");
-
-    respondentForm.classList.remove("hidden");
-
-    // Pengiriman jawaban akan diaktifkan pada tahap berikutnya.
-    submitButton.disabled = true;
-    submitButton.textContent = "Pengiriman Disiapkan";
-
-    submitMessage.textContent =
-      "Fitur pengiriman jawaban akan diaktifkan pada tahap berikutnya.";
-
-    submitMessage.classList.remove("hidden");
   }
 
-  // ===================================================
-  // 12. INISIALISASI HALAMAN
-  // ===================================================
+  // ==========================================
+  // 9. MENGAMBIL JAWABAN RESPONDEN
+  // ==========================================
 
-  async function initialize() {
+  function collectAnswers() {
+    const answers = {};
 
-    if (!formId) {
-      showError(
-        "ID formulir tidak ditemukan. Periksa tautan yang Anda buka."
-      );
+    for (const question of currentQuestions) {
+      const questionId = String(question.questionId);
+      const type = normalizeType(question.type);
+      const fieldName = "question_" + questionId;
+
+      let answer = "";
+
+      if (type === "uraian") {
+        const field = respondentForm.elements[fieldName];
+
+        answer = field ? field.value.trim() : "";
+
+        if (answer && countWords(answer) < getMinimumWords(question)) {
+          throw new Error(
+            'Pertanyaan "' +
+            question.question +
+            '" harus dijawab minimal ' +
+            getMinimumWords(question) +
+            " kata. Saat ini baru " +
+            countWords(answer) +
+            " kata."
+          );
+        }
+      }
+
+      else if (type === "pilihan ganda") {
+        const selected = respondentForm.querySelector(
+          'input[name="' + fieldName + '"]:checked'
+        );
+
+        answer = selected ? selected.value : "";
+      }
+
+      else if (type === "kotak centang") {
+        const selected = respondentForm.querySelectorAll(
+          'input[name="' + fieldName + '"]:checked'
+        );
+
+        answer = Array.from(selected).map(
+          (item) => item.value
+        );
+      }
+
+      else if (type === "dropdown") {
+        const field = respondentForm.elements[fieldName];
+
+        answer = field ? field.value : "";
+      }
+
+      const isEmpty =
+        Array.isArray(answer)
+          ? answer.length === 0
+          : String(answer).trim() === "";
+
+      if (question.required && isEmpty) {
+        throw new Error(
+          'Pertanyaan "' +
+          question.question +
+          '" wajib diisi.'
+        );
+      }
+
+      answers[questionId] = answer;
+    }
+
+    return answers;
+  }
+
+  // ==========================================
+  // 10. MENGIRIM FORMULIR
+  // ==========================================
+
+  respondentForm.addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    submitMessage.textContent = "";
+    signatureError.textContent = "";
+
+    const name = respondentName.value.trim();
+
+    if (!name) {
+      respondentName.focus();
+
+      submitMessage.textContent =
+        "Nama lengkap wajib diisi.";
+
       return;
     }
 
+    if (!hasSignature) {
+      signatureError.textContent =
+        "Silakan bubuhkan tanda tangan terlebih dahulu.";
+
+      signatureCanvas.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+      });
+
+      return;
+    }
+
+    let answers;
+
     try {
+      answers = collectAnswers();
+    } catch (error) {
+      submitMessage.textContent = error.message;
+      return;
+    }
 
-      const data = await getPublicForm(formId);
+    signatureData = signatureCanvas.toDataURL("image/png");
 
-      renderForm(data);
+    submitButton.disabled = true;
+    submitButton.textContent = "Mengirim jawaban...";
+    submitMessage.textContent = "Mohon tunggu, jawaban sedang dikirim.";
+
+    try {
+      const result = await MaharatiAPI.submitResponse({
+        formId: formId,
+        name: name,
+        answers: answers,
+        signature: signatureData
+      });
+
+      showSuccess(result, name);
 
     } catch (error) {
-
-      console.error("Kesalahan memuat formulir:", error);
-
-      showError(
+      submitMessage.textContent =
         error.message ||
-        "Terjadi kesalahan saat memuat formulir."
-      );
+        "Terjadi kesalahan saat mengirim jawaban.";
 
+      submitButton.disabled = false;
+      submitButton.textContent = "Kirim Jawaban";
     }
-  }
-
-  // ===================================================
-  // 13. MENCEGAH PENGIRIMAN SEBELUM FITUR DIAKTIFKAN
-  // ===================================================
-
-  respondentForm.addEventListener("submit", event => {
-    event.preventDefault();
   });
 
-  // ===================================================
-  // JALANKAN APLIKASI
-  // ===================================================
+  // ==========================================
+  // 11. HALAMAN BERHASIL DAN BUKTI PENGISIAN
+  // ==========================================
 
-  initialize();
+  function showSuccess(result, name) {
+    respondentForm.hidden = true;
+    successPage.hidden = false;
 
-})();
+    successMessage.textContent =
+      result?.message ||
+      "Jawaban Anda berhasil dikirim.";
 
+    receiptInfo.innerHTML = "";
+
+    const details = [
+      ["Nama Responden", name],
+      ["Formulir", currentForm.title || "-"],
+      ["ID Respons", result?.responseId || "-"],
+      [
+        "Waktu Pengiriman",
+        result?.submittedAt
+          ? new Date(result.submittedAt).toLocaleString("id-ID")
+          : new Date().toLocaleString("id-ID")
+      ]
+    ];
+
+    details.forEach(([label, value]) => {
+      const row = createElement("p", "receipt-row");
+
+      const strong = createElement("strong", "", label + ": ");
+      const span = createElement("span", "", value);
+
+      row.appendChild(strong);
+      row.appendChild(span);
+
+      receiptInfo.appendChild(row);
+    });
+
+    const signatureTitle = createElement(
+      "p",
+      "receipt-signature-title",
+      "Tanda Tangan Responden"
+    );
+
+    const signatureImage = document.createElement("img");
+
+    signatureImage.src = signatureData;
+    signatureImage.alt = "Tanda tangan responden";
+    signatureImage.style.maxWidth = "280px";
+    signatureImage.style.maxHeight = "120px";
+
+    receiptInfo.appendChild(signatureTitle);
+    receiptInfo.appendChild(signatureImage);
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
+  }
+
+  // ==========================================
+  // 12. CETAK BUKTI PENGISIAN
+  // ==========================================
+
+  if (printReceipt) {
+    printReceipt.addEventListener("click", function () {
+      window.print();
+    });
+  }
+
+  // ==========================================
+  // 13. MULAI APLIKASI
+  // ==========================================
+
+  loadPublicForm();
+});
