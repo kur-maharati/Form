@@ -395,8 +395,9 @@ button {
   border-top: 1px solid var(--border);
 }
 
+
 /* =====================================================
-   RESPONSIVE
+   RESPONSIVE ADMIN
    ===================================================== */
 
 @media (max-width: 700px) {
@@ -434,6 +435,27 @@ button {
     gap: 12px;
   }
 
+  .stat-card {
+    padding: 18px;
+  }
+
+  .stat-card strong {
+    font-size: 26px;
+  }
+
+  .content-card {
+    padding: 18px 14px;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+  }
+
+  .btn-secondary {
+    width: 100%;
+  }
+
+}
 
 /* =====================================================
    HALAMAN RESPONDEN
@@ -799,26 +821,3 @@ button {
     border: none;
   }
 }
-
-
-  .stat-card {
-    padding: 18px;
-  }
-
-  .stat-card strong {
-    font-size: 26px;
-  }
-
-  .content-card {
-    padding: 18px 14px;
-  }
-
-  .section-heading {
-    align-items: flex-start;
-  }
-
-  .btn-secondary {
-    width: 100%;
-  }
-}
-
