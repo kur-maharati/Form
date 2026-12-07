@@ -815,7 +815,7 @@ button {
 
 @page {
   size: A4 portrait;
-  margin: 15mm;
+  margin: 40mm 15mm 15mm 15mm;
 }
 
 @media print {
@@ -913,13 +913,17 @@ button {
   }
 
   /* GARIS KOP */
-  .print-letterhead-line {
-    display: block !important;
-    width: 100%;
-    height: 3px;
-    background: #000000 !important;
-    margin: 8px 0 18px;
-  }
+.print-letterhead-line {
+  display: block !important;
+  position: fixed;
+  top: 105px;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 3px;
+  background: #000000 !important;
+  z-index: 1000;
+}
 
   /* JUDUL DOKUMEN */
   .print-document-title {
