@@ -590,26 +590,20 @@ respondentForm.classList.remove("hidden");
 
 
 
+
 function showSuccess(result, name, answers) {
-  // Sembunyikan formulir responden
   respondentForm.hidden = true;
   respondentForm.classList.add("hidden");
 
-  // Tampilkan halaman konfirmasi
   successPage.hidden = false;
   successPage.classList.remove("hidden");
 
-  // Pesan keberhasilan
   successMessage.textContent =
     result?.message || "Jawaban Anda berhasil dikirim.";
 
-  // Kosongkan bukti sebelumnya
   receiptInfo.innerHTML = "";
 
-  // ==========================================
   // IDENTITAS RESPONDEN
-  // ==========================================
-
   const details = [
     ["Nama Responden", name],
     ["Formulir", currentForm.title || "-"],
@@ -624,7 +618,6 @@ function showSuccess(result, name, answers) {
 
   details.forEach(([label, value]) => {
     const row = createElement("p", "receipt-row");
-
     const strong = createElement("strong", "", label + ": ");
     const span = createElement("span", "", value);
 
@@ -633,17 +626,14 @@ function showSuccess(result, name, answers) {
     receiptInfo.appendChild(row);
   });
 
-  // ==========================================
   // DAFTAR PERTANYAAN DAN JAWABAN
-  // ==========================================
-
-  const answerHeading = createElement(
+  const heading = createElement(
     "h3",
     "receipt-answer-heading",
     "DAFTAR PERTANYAAN DAN JAWABAN"
   );
 
-  receiptInfo.appendChild(answerHeading);
+  receiptInfo.appendChild(heading);
 
   currentQuestions.forEach((question, index) => {
     const questionId = String(question.questionId);
@@ -673,10 +663,7 @@ function showSuccess(result, name, answers) {
     receiptInfo.appendChild(item);
   });
 
-  // ==========================================
   // TANDA TANGAN RESPONDEN
-  // ==========================================
-
   const signatureTitle = createElement(
     "p",
     "receipt-signature-title",
@@ -687,18 +674,20 @@ function showSuccess(result, name, answers) {
 
   signatureImage.src = signatureData;
   signatureImage.alt = "Tanda tangan responden";
-  signatureImage.style.maxWidth = "280px";
-  signatureImage.style.maxHeight = "120px";
+  signatureImage.style.width = "280px";
+  signatureImage.style.height = "120px";
+  signatureImage.style.objectFit = "contain";
+  signatureImage.style.display = "block";
 
   receiptInfo.appendChild(signatureTitle);
   receiptInfo.appendChild(signatureImage);
 
-  // Kembali ke bagian atas halaman
   window.scrollTo({
     top: 0,
     behavior: "smooth"
   });
 }
+
 
 
 
