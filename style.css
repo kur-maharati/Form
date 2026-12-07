@@ -520,13 +520,21 @@ button {
   flex: 1;
 }
 
-.respondent-card,
-.success-card {
-  background: var(--white);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 30px;
-  box-shadow: var(--shadow);
+/* Sembunyikan formulir asli */
+#respondentForm {
+  display: none !important;
+}
+
+/* Cetak hanya halaman bukti pengisian */
+#successPage {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  border: none !important;
+  background: #FFFFFF !important;
 }
 
 /* JUDUL FORMULIR */
@@ -850,15 +858,23 @@ button {
   }
 
   /* KOP SURAT */
-  .print-letterhead {
-    display: grid !important;
-    grid-template-columns: 85px 1fr 105px;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-    min-height: 100px;
-    color: #000000;
-  }
+.print-letterhead {
+  display: grid !important;
+  grid-template-columns: 85px 1fr 105px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 100px;
+  color: #000000;
+
+  /* Posisi kop surat berulang di setiap halaman */
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: #FFFFFF;
+  z-index: 1000;
+}
 
   .letterhead-logo-left,
   .letterhead-logo-right {
