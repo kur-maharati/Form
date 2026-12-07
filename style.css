@@ -858,7 +858,7 @@ button {
 
   /* Posisi kop surat berulang di setiap halaman */
   position: fixed;
-  top: 0;
+  top: -25mm;
   left: 0;
   right: 0;
   background: #FFFFFF;
