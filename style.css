@@ -799,7 +799,7 @@ button {
 
 @page {
   size: A4 portrait;
-  margin: 15mm;
+  margin: 40mm 15mm 15mm 15mm;
 }
 
 @media print {
@@ -840,7 +840,7 @@ button {
   width: 100% !important;
   max-width: 100% !important;
   margin: 0 !important;
-  padding: 125px 0 0 !important;
+  padding: 0 !important;
   box-shadow: none !important;
   border: none !important;
   background: #FFFFFF !important;
@@ -858,7 +858,7 @@ button {
 
   /* Posisi kop surat berulang di setiap halaman */
   position: fixed;
-  top: 0;
+  top: -25;
   left: 0;
   right: 0;
   background: #FFFFFF;
