@@ -365,278 +365,381 @@
     }
   }
 
-  // ===================================================
-  // MEMBANGUN DOKUMEN CETAK
-  // ===================================================
 
-  function buildPrintDocument(formTitle, formId, responses) {
-    const pages = responses.map((response, index) => {
-      const answers = (response.answers || []).map(
-        (item, answerIndex) => `
-          <div class="answer-item">
-            <div class="question">
-              ${answerIndex + 1}. ${escapeHTML(item.question)}
-            </div>
-            <div class="answer">
-              ${escapeHTML(item.answer || "-").replace(/\n/g, "<br>")}
-            </div>
-          </div>
-        `
-      ).join("");
+function buildPrintDocument(formTitle, formId, responses) {
+  const pages = responses.map((response, index) => {
 
-      const signatureURL = safeImageURL(
-        response.signatureUrl
-      );
+    // IDENTITAS PENGISI
+    const details = [
+      ["Nama Responden", response.name || "-"],
+      ["Formulir", formTitle || "-"],
+      ["ID Respons", response.responseId || "-"],
+      ["Waktu Pengiriman", response.submittedAt || "-"]
+    ];
 
-      const signatureHTML = signatureURL
-        ? `
-          <div class="signature-section">
-            <div class="signature-label">Tanda Tangan Pengisi:</div>
+    const detailHTML = details.map(([label, value]) => `
+      <p class="receipt-row">
+        <strong>${escapeHTML(label)}:</strong>
+        <span>${escapeHTML(value)}</span>
+      </p>
+    `).join("");
+
+    // PERTANYAAN DAN JAWABAN
+    const answersHTML = (response.answers || [])
+      .map((item, answerIndex) => `
+        <div class="receipt-answer-item">
+          <p class="receipt-question">
+            ${answerIndex + 1}. ${escapeHTML(item.question)}
+          </p>
+          <p class="receipt-answer">${escapeHTML(
+            item.answer || "-"
+          )}</p>
+        </div>
+      `).join("");
+
+    // TANDA TANGAN
+    const signatureURL = safeImageURL(response.signatureUrl);
+
+    const signatureHTML = signatureURL
+      ? `
+        <div class="receipt-signature-block">
+          <p class="receipt-maker-title">Pembuat,</p>
+          <img
+            src="${signatureURL}"
+            alt="Tanda tangan ${escapeHTML(response.name)}"
+            class="receipt-signature-image"
+          >
+          <p class="receipt-maker-name">
+            ${escapeHTML(response.name || "-")}
+          </p>
+        </div>
+      `
+      : `
+        <div class="receipt-signature-block">
+          <p class="receipt-maker-title">Pembuat,</p>
+          <p class="no-signature">Tanda tangan tidak tersedia</p>
+          <p class="receipt-maker-name">
+            ${escapeHTML(response.name || "-")}
+          </p>
+        </div>
+      `;
+
+    return `
+      <section class="response-page">
+
+        <!-- KOP SURAT -->
+        <div class="print-letterhead">
+
+          <div class="letterhead-logo-left">
             <img
-              class="signature-image"
-              src="${signatureURL}"
-              alt="Tanda tangan ${escapeHTML(response.name)}"
+              src="logo-maharati.webp"
+              alt="Logo SMK Maharati"
             >
           </div>
-        `
-        : `
-          <div class="signature-section">
-            <div class="signature-label">Tanda Tangan Pengisi:</div>
-            <div class="no-signature">Tidak tersedia</div>
-          </div>
-        `;
 
-      return `
-        <section class="response-page">
-          <header class="document-header">
-            <div class="school-name">
-              SMK MAHARATI
-            </div>
-            <div class="school-subtitle">
-              DOKUMEN RESPONS FORMULIR DIGITAL
-            </div>
-            <div class="header-line"></div>
-          </header>
-
-          <div class="document-title">
-            ${escapeHTML(formTitle)}
+          <div class="letterhead-identity">
+            <h2>SMK MAHARATI</h2>
+            <p>
+              Desa Buhut Jaya RT 05, Kec. Kapuas Tengah,
+              Kab. Kapuas, Provinsi Kalimantan Tengah
+            </p>
+            <p>
+              Email: smkmaharati@binaharatipama.com
+              &nbsp;&nbsp; Instagram: @smk_maharati
+              Youtube: SMK Maharati
+            </p>
           </div>
 
-          <div class="document-meta">
-            <div><strong>ID Formulir:</strong> ${escapeHTML(formId)}</div>
-            <div><strong>Pengisi ke:</strong> ${index + 1} dari ${responses.length}</div>
+          <div class="letterhead-logo-right">
+            <img
+              src="logo-iso.webp"
+              alt="Logo ISO"
+            >
           </div>
 
-          <div class="respondent-info">
-            <div class="info-row">
-              <span>Nama Pengisi</span>
-              <strong>${escapeHTML(response.name || "-")}</strong>
-            </div>
-            <div class="info-row">
-              <span>Waktu Pengisian</span>
-              <strong>${escapeHTML(response.submittedAt || "-")}</strong>
-            </div>
-          </div>
+        </div>
 
-          <div class="answers-title">JAWABAN PENGISI</div>
+        <!-- GARIS GANDA -->
+        <div class="print-letterhead-line"></div>
 
-          <div class="answers-list">
-            ${answers || '<p>Tidak ada jawaban.</p>'}
-          </div>
+        <!-- JUDUL DOKUMEN -->
+        <div class="print-document-title">
+          <h2>BUKTI PENGISIAN FORMULIR</h2>
+          <h3>FORMULIR DIGITAL SMK MAHARATI</h3>
+        </div>
+
+        <!-- IDENTITAS DAN JAWABAN -->
+        <div class="receipt-content">
+
+          ${detailHTML}
+
+          <h3 class="receipt-answer-heading">
+            DAFTAR PERTANYAAN DAN JAWABAN
+          </h3>
+
+          ${answersHTML || "<p>Tidak ada jawaban.</p>"}
 
           ${signatureHTML}
 
-          <footer class="document-footer">
-            Dokumen ini dicetak dari Formulir Digital SMK Maharati.
-          </footer>
-        </section>
-      `;
-    }).join("");
+        </div>
 
-    return `
-      <!DOCTYPE html>
-      <html lang="id">
-      <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Cetak Respons - ${escapeHTML(formTitle)}</title>
+        <footer class="document-footer">
+          Dokumen ini dicetak dari Formulir Digital SMK Maharati.
+        </footer>
 
-        <style>
-          @page {
-            size: A4 portrait;
-            margin: 15mm;
-          }
+      </section>
+    `;
+  }).join("");
 
-          * {
-            box-sizing: border-box;
-          }
+  return `
+    <!DOCTYPE html>
+    <html lang="id">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+      <title>Cetak Bukti Pengisian</title>
+
+      <style>
+        @page {
+          size: A4 portrait;
+          margin: 5mm 15mm 15mm 15mm;
+        }
+
+        * {
+          box-sizing: border-box;
+        }
+
+        body {
+          margin: 0;
+          padding: 0;
+          font-family: Arial, Helvetica, sans-serif;
+          font-size: 10.5pt;
+          color: #000;
+          background: #fff;
+        }
+
+        .response-page {
+          width: 100%;
+          min-height: 267mm;
+          display: flex;
+          flex-direction: column;
+          page-break-after: always;
+          break-after: page;
+        }
+
+        .response-page:last-child {
+          page-break-after: auto;
+          break-after: auto;
+        }
+
+        /* KOP SURAT */
+
+        .print-letterhead {
+          display: grid;
+          grid-template-columns: 85px 1fr 105px;
+          align-items: center;
+          gap: 10px;
+          width: 100%;
+          min-height: 100px;
+          color: #000;
+        }
+
+        .letterhead-logo-left,
+        .letterhead-logo-right {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .letterhead-logo-left img {
+          width: 75px;
+          height: 75px;
+          object-fit: contain;
+        }
+
+        .letterhead-logo-right img {
+          width: 100px;
+          max-height: 85px;
+          object-fit: contain;
+        }
+
+        .letterhead-identity {
+          text-align: center;
+        }
+
+        .letterhead-identity h2 {
+          font-size: 17pt;
+          font-weight: bold;
+          margin: 0 0 5px;
+        }
+
+        .letterhead-identity p {
+          font-size: 7.5pt;
+          line-height: 1.4;
+          margin: 2px 0;
+        }
+
+        /* GARIS GANDA ADMIN */
+
+        .print-letterhead-line {
+          width: 100%;
+          height: 5px;
+          border-top: 3px solid #000;
+          border-bottom: 1px solid #000;
+          margin-top: 5px;
+          margin-bottom: 20px;
+        }
+
+        /* JUDUL */
+
+        .print-document-title {
+          text-align: center;
+          margin-bottom: 20px;
+        }
+
+        .print-document-title h2 {
+          font-size: 14pt;
+          margin: 0 0 5px;
+          font-weight: bold;
+        }
+
+        .print-document-title h3 {
+          font-size: 11pt;
+          margin: 0;
+          font-weight: bold;
+        }
+
+        /* IDENTITAS */
+
+        .receipt-content {
+          color: #000;
+          font-size: 10.5pt;
+          line-height: 1.5;
+        }
+
+        .receipt-row {
+          padding: 7px 0;
+          margin: 0;
+          border-bottom: 1px solid #B8B8B8;
+          display: flex;
+          gap: 5px;
+        }
+
+        .receipt-row strong {
+          min-width: 125px;
+        }
+
+        /* PERTANYAAN DAN JAWABAN */
+
+        .receipt-answer-heading {
+          margin-top: 22px;
+          margin-bottom: 15px;
+          padding: 10px 0;
+          font-size: 11pt;
+          font-weight: bold;
+          border-top: 2px solid #000;
+          border-bottom: 1px solid #777;
+        }
+
+        .receipt-answer-item {
+          padding: 12px 0;
+          border-bottom: 1px solid #B8B8B8;
+          break-inside: avoid;
+          page-break-inside: avoid;
+        }
+
+        .receipt-question {
+          font-weight: bold;
+          margin: 0 0 5px;
+        }
+
+        .receipt-answer {
+          white-space: pre-wrap;
+          overflow-wrap: anywhere;
+          padding-left: 15px;
+          margin: 0;
+        }
+
+        /* TANDA TANGAN */
+
+        .receipt-signature-block {
+          width: 180px;
+          margin: 25px 0 0 auto;
+          text-align: left;
+          break-inside: avoid;
+          page-break-inside: avoid;
+          border-top: 2px solid #000;
+          padding-top: 10px;
+        }
+
+        .receipt-maker-title {
+          margin: 0 0 5px;
+        }
+
+        .receipt-signature-image {
+          display: block;
+          width: 180px;
+          height: 85px;
+          object-fit: contain;
+          object-position: left center;
+        }
+
+        .receipt-maker-name {
+          width: 180px;
+          margin-top: 3px;
+          font-weight: bold;
+          text-decoration: underline;
+        }
+
+        .no-signature {
+          font-style: italic;
+          color: #666;
+        }
+
+        /* FOOTER */
+
+        .document-footer {
+          margin-top: auto;
+          padding-top: 15px;
+          text-align: center;
+          font-size: 8pt;
+          color: #666;
+        }
+
+        @media screen {
           body {
-            margin: 0;
-            padding: 0;
-            font-family: Arial, sans-serif;
-            font-size: 11pt;
-            color: #111;
+            background: #e8e8e8;
           }
 
           .response-page {
-            position: relative;
+            width: 210mm;
+            min-height: 297mm;
+            margin: 15px auto;
+            padding: 5mm 15mm 15mm;
+            background: #fff;
+            box-shadow: 0 1px 5px rgba(0,0,0,.15);
+          }
+        }
+
+        @media print {
+          .response-page {
             min-height: 267mm;
-            page-break-after: always;
-            break-after: page;
-            display: flex;
-            flex-direction: column;
+            margin: 0;
+            padding: 0;
+            box-shadow: none;
           }
+        }
+      </style>
+    </head>
 
-          .response-page:last-child {
-            page-break-after: auto;
-            break-after: auto;
-          }
+    <body>
+      ${pages}
+    </body>
+    </html>
+  `;
+}
 
-          .document-header {
-            text-align: center;
-            margin-bottom: 18px;
-          }
-
-          .school-name {
-            font-size: 19pt;
-            font-weight: bold;
-            letter-spacing: 1px;
-          }
-
-          .school-subtitle {
-            font-size: 9pt;
-            margin-top: 4px;
-            letter-spacing: 1px;
-          }
-
-          .header-line {
-            border-top: 3px solid #111;
-            border-bottom: 1px solid #111;
-            height: 5px;
-            margin-top: 10px;
-          }
-
-          .document-title {
-            text-align: center;
-            font-size: 14pt;
-            font-weight: bold;
-            margin: 12px 0 18px;
-            text-transform: uppercase;
-          }
-
-          .document-meta {
-            font-size: 9pt;
-            color: #444;
-            margin-bottom: 16px;
-          }
-
-          .document-meta div {
-            margin-bottom: 4px;
-          }
-
-          .respondent-info {
-            border: 1px solid #999;
-            padding: 10px 12px;
-            margin-bottom: 18px;
-          }
-
-          .info-row {
-            display: grid;
-            grid-template-columns: 145px 1fr;
-            gap: 8px;
-            margin: 5px 0;
-          }
-
-          .answers-title {
-            font-weight: bold;
-            font-size: 11pt;
-            border-bottom: 1px solid #555;
-            padding-bottom: 7px;
-            margin-bottom: 12px;
-          }
-
-          .answer-item {
-            margin-bottom: 14px;
-            break-inside: avoid;
-            page-break-inside: avoid;
-          }
-
-          .question {
-            font-weight: bold;
-            margin-bottom: 5px;
-            line-height: 1.4;
-          }
-
-          .answer {
-            padding-left: 15px;
-            line-height: 1.5;
-            overflow-wrap: anywhere;
-          }
-
-          .signature-section {
-            margin-top: 25px;
-            break-inside: avoid;
-            page-break-inside: avoid;
-          }
-
-          .signature-label {
-            font-weight: bold;
-            margin-bottom: 8px;
-          }
-
-          .signature-image {
-            display: block;
-            max-width: 180px;
-            max-height: 90px;
-            object-fit: contain;
-          }
-
-          .no-signature {
-            font-style: italic;
-            color: #666;
-          }
-
-          .document-footer {
-            margin-top: auto;
-            padding-top: 15px;
-            text-align: center;
-            font-size: 8pt;
-            color: #666;
-          }
-
-          @media screen {
-            body {
-              background: #e8e8e8;
-            }
-
-            .response-page {
-              width: 210mm;
-              min-height: 297mm;
-              margin: 15px auto;
-              padding: 15mm;
-              background: white;
-              box-shadow: 0 1px 5px rgba(0,0,0,.15);
-            }
-          }
-
-          @media print {
-            .response-page {
-              min-height: 267mm;
-              margin: 0;
-              padding: 0;
-              box-shadow: none;
-            }
-          }
-        </style>
-      </head>
-
-      <body>
-        ${pages}
-      </body>
-      </html>
-    `;
-  }
 
   // ===================================================
   // EVENT TOMBOL CETAK
