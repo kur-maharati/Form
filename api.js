@@ -181,6 +181,8 @@ return {
   loginAdmin,
   getAdminData,
   getFormResponses,
+  getFormSettings,
+  saveFormSettings,
   submitResponse
 };
 
