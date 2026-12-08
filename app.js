@@ -226,6 +226,31 @@ function configureNameField() {
     respondentNameDropdown.required = false;
   }
 }
+  
+function configureSignatureField() {
+  const mode = currentSettings.signatureMode || "required";
+
+  const signatureSection = signatureCanvas
+    ? signatureCanvas.closest(".signature-section")
+    : null;
+
+  if (!signatureSection) return;
+
+  // Tanda tangan disembunyikan
+  if (mode === "hidden") {
+    signatureSection.classList.add("hidden");
+    return;
+  }
+
+  // Tanda tangan wajib atau opsional
+  signatureSection.classList.remove("hidden");
+
+  // Bersihkan pesan validasi sebelumnya
+  if (signatureError) {
+    signatureError.textContent = "";
+  }
+}
+
 
   // ==========================================
   // 3. MENAMPILKAN FORMULIR
@@ -243,6 +268,7 @@ function configureNameField() {
     document.getElementById("formDescription").textContent =
       currentForm.description || "";
     configureNameField();
+    configureSignatureField();
 
     
 
@@ -619,28 +645,47 @@ respondentForm.classList.remove("hidden");
     submitMessage.textContent = "";
     signatureError.textContent = "";
 
-    const name = respondentName.value.trim();
 
-    if (!name) {
-      respondentName.focus();
+const name = currentSettings.nameMode === "hidden"
+  ? ""
+  : currentSettings.useNameDropdown
+    ? respondentNameDropdown.value.trim()
+    : respondentName.value.trim();
 
-      submitMessage.textContent =
-        "Nama lengkap wajib diisi.";
+// Validasi nama hanya jika mode wajib
+if (
+  currentSettings.nameMode === "required" &&
+  !name
+) {
+  if (currentSettings.useNameDropdown) {
+    respondentNameDropdown.focus();
+  } else {
+    respondentName.focus();
+  }
 
-      return;
-    }
+  submitMessage.textContent =
+    "Nama lengkap wajib diisi.";
 
-    if (!hasSignature) {
-      signatureError.textContent =
-        "Silakan bubuhkan tanda tangan terlebih dahulu.";
+  return;
+}
 
-      signatureCanvas.scrollIntoView({
-        behavior: "smooth",
-        block: "center"
-      });
 
-      return;
-    }
+  
+if (
+  currentSettings.signatureMode === "required" &&
+  !hasSignature
+) {
+  signatureError.textContent =
+    "Silakan bubuhkan tanda tangan terlebih dahulu.";
+
+  signatureCanvas.scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+
+  return;
+}
+
 
     let answers;
 
@@ -651,7 +696,10 @@ respondentForm.classList.remove("hidden");
       return;
     }
 
-    signatureData = signatureCanvas.toDataURL("image/png");
+    signatureData =
+  currentSettings.signatureMode !== "hidden" && hasSignature
+    ? signatureCanvas.toDataURL("image/png")
+    : "";
 
     submitButton.disabled = true;
     submitButton.textContent = "Mengirim jawaban...";
@@ -697,17 +745,24 @@ function showSuccess(result, name, answers) {
   receiptInfo.innerHTML = "";
 
   // IDENTITAS RESPONDEN
-  const details = [
-    ["Nama Responden", name],
-    ["Formulir", currentForm.title || "-"],
-    ["ID Respons", result?.responseId || "-"],
-    [
-      "Waktu Pengiriman",
-      result?.submittedAt
-        ? new Date(result.submittedAt).toLocaleString("id-ID")
-        : new Date().toLocaleString("id-ID")
-    ]
-  ];
+ 
+const details = [];
+
+if (currentSettings.nameMode !== "hidden" && name) {
+  details.push(["Nama Responden", name]);
+}
+
+details.push(
+  ["Formulir", currentForm.title || "-"],
+  ["ID Respons", result?.responseId || "-"],
+  [
+    "Waktu Pengiriman",
+    result?.submittedAt
+      ? new Date(result.submittedAt).toLocaleString("id-ID")
+      : new Date().toLocaleString("id-ID")
+  ]
+);
+
 
   details.forEach(([label, value]) => {
     const row = createElement("p", "receipt-row");
@@ -761,6 +816,11 @@ function showSuccess(result, name, answers) {
   // TANDA TANGAN PEMBUAT
   // ==========================================
 
+  
+if (
+  currentSettings.signatureMode !== "hidden" &&
+  signatureData
+) {
   const signatureBlock = createElement(
     "div",
     "receipt-signature-block"
@@ -786,9 +846,14 @@ function showSuccess(result, name, answers) {
 
   signatureBlock.appendChild(makerTitle);
   signatureBlock.appendChild(signatureImage);
-  signatureBlock.appendChild(makerName);
+
+  if (name) {
+    signatureBlock.appendChild(makerName);
+  }
 
   receiptInfo.appendChild(signatureBlock);
+}
+
 
 
   window.scrollTo({
