@@ -11,6 +11,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const questionContainer = document.getElementById("questionContainer");
 
   const respondentName = document.getElementById("respondentName");
+    const respondentNameDropdown = document.getElementById("respondentNameDropdown");
+    const respondentNameGroup = document.getElementById("respondentNameGroup");
+    const respondentIdentity = document.getElementById("respondentIdentity");
+    const nameRequiredMark = document.getElementById("nameRequiredMark");
   const signatureCanvas = document.getElementById("signatureCanvas");
   const clearSignature = document.getElementById("clearSignature");
   const signatureError = document.getElementById("signatureError");
