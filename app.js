@@ -29,6 +29,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let currentForm = null;
   let currentQuestions = [];
+          let currentSettings = {
+  nameMode: "required",
+  useNameDropdown: false,
+  signatureMode: "required"
+};
+
+let availableNames = [];
   let signatureData = "";
   let isDrawing = false;
   let hasSignature = false;
@@ -119,12 +126,25 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      currentForm = data.form;
-      currentQuestions = Array.isArray(data.questions)
-        ? data.questions
-        : [];
+     currentForm = data.form;
 
-      renderForm();
+currentQuestions = Array.isArray(data.questions)
+  ? data.questions
+  : [];
+
+// Membaca pengaturan formulir
+currentSettings = data.settings || {
+  nameMode: "required",
+  useNameDropdown: false,
+  signatureMode: "required"
+};
+
+// Membaca daftar nama yang tersedia
+availableNames = Array.isArray(data.availableNames)
+  ? data.availableNames
+  : [];
+
+renderForm();
     };
 
     script.onerror = function () {
@@ -141,6 +161,72 @@ document.addEventListener("DOMContentLoaded", () => {
     document.body.appendChild(script);
   }
 
+  
+function configureNameField() {
+  const mode = currentSettings.nameMode || "required";
+  const useDropdown = currentSettings.useNameDropdown === true;
+
+  // Nama disembunyikan
+  if (mode === "hidden") {
+    respondentIdentity.classList.add("hidden");
+    respondentName.required = false;
+    respondentNameDropdown.required = false;
+    return;
+  }
+
+  respondentIdentity.classList.remove("hidden");
+
+  // Nama wajib atau opsional
+  const isRequired = mode === "required";
+
+  nameRequiredMark.classList.toggle("hidden", !isRequired);
+
+  // Menggunakan dropdown
+  if (useDropdown) {
+    respondentName.classList.add("hidden");
+    respondentName.disabled = true;
+    respondentName.required = false;
+
+    respondentNameDropdown.classList.remove("hidden");
+    respondentNameDropdown.disabled = false;
+    respondentNameDropdown.required = isRequired;
+
+    respondentNameDropdown.innerHTML = "";
+
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "Pilih nama Anda...";
+    placeholder.disabled = true;
+    placeholder.selected = true;
+
+    respondentNameDropdown.appendChild(placeholder);
+
+    availableNames.forEach(name => {
+      const option = document.createElement("option");
+      option.value = name;
+      option.textContent = name;
+      respondentNameDropdown.appendChild(option);
+    });
+
+    if (availableNames.length === 0) {
+      const option = document.createElement("option");
+      option.value = "";
+      option.textContent = "Tidak ada nama yang tersedia";
+      option.disabled = true;
+      respondentNameDropdown.appendChild(option);
+    }
+
+  } else {
+    respondentName.classList.remove("hidden");
+    respondentName.disabled = false;
+    respondentName.required = isRequired;
+
+    respondentNameDropdown.classList.add("hidden");
+    respondentNameDropdown.disabled = true;
+    respondentNameDropdown.required = false;
+  }
+}
+
   // ==========================================
   // 3. MENAMPILKAN FORMULIR
   // ==========================================
@@ -156,6 +242,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.getElementById("formDescription").textContent =
       currentForm.description || "";
+    configureNameField();
+
+    
 
     questionContainer.innerHTML = "";
 
