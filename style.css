@@ -485,19 +485,25 @@ button {
   margin: auto;
 }
 
+
 .respondent-logo {
   width: 52px;
   height: 52px;
   border-radius: 12px;
-  background: var(--yellow);
-  color: var(--blue);
+  background: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 27px;
-  font-weight: 800;
   flex-shrink: 0;
+  overflow: hidden;
 }
+
+.respondent-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
 
 .respondent-brand h1 {
   font-size: 20px;
