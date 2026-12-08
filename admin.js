@@ -96,6 +96,16 @@
     );
   }
 
+  function safeImageURL(value) {
+    const url = String(value || "").trim();
+
+    if (/^https?:\/\//i.test(url)) {
+      return escapeHTML(url);
+    }
+
+    return "";
+  }
+
   // ===================================================
   // LOGIN
   // ===================================================
@@ -217,6 +227,16 @@
             </span>
           </td>
           <td>${escapeHTML(form.createdAt || "-")}</td>
+          <td>
+            <button
+              type="button"
+              class="print-all-button"
+              data-form-id="${escapeHTML(form.formId)}"
+              data-form-title="${escapeHTML(form.title)}"
+            >
+              Cetak Semua Pengisi
+            </button>
+          </td>
         </tr>
       `;
     }).join("");
@@ -232,6 +252,7 @@
               <th>Respons</th>
               <th>Status</th>
               <th>Dibuat</th>
+              <th>Aksi</th>
             </tr>
           </thead>
           <tbody>
@@ -241,6 +262,403 @@
       </div>
     `;
   }
+
+  // ===================================================
+  // CETAK SEMUA PENGISI
+  // ===================================================
+
+  async function printAllResponses(formId, formTitle, button) {
+    if (!sessionToken) {
+      alert("Sesi admin tidak ditemukan. Silakan login kembali.");
+      return;
+    }
+
+    // Buka jendela cetak langsung dari interaksi tombol
+    // agar tidak terblokir oleh browser.
+    const printWindow = window.open("", "_blank");
+
+    if (!printWindow) {
+      alert(
+        "Jendela cetak diblokir browser. Izinkan pop-up untuk situs ini, lalu coba kembali."
+      );
+      return;
+    }
+
+    const originalText = button.textContent;
+
+    button.disabled = true;
+    button.textContent = "Mengambil data...";
+
+    printWindow.document.open();
+    printWindow.document.write(`
+      <!DOCTYPE html>
+      <html lang="id">
+      <head>
+        <meta charset="UTF-8">
+        <title>Menyiapkan Dokumen Cetak</title>
+      </head>
+      <body style="font-family:Arial,sans-serif;padding:30px">
+        <h3>Menyiapkan dokumen cetak...</h3>
+        <p>Mohon tunggu, sistem sedang mengambil seluruh respons.</p>
+      </body>
+      </html>
+    `);
+    printWindow.document.close();
+
+    try {
+      const result = await MaharatiAPI.getFormResponses(
+        formId,
+        sessionToken
+      );
+
+      const responses = result.responses || [];
+
+      if (!responses.length) {
+        printWindow.close();
+        alert("Belum ada respons untuk formulir ini.");
+        return;
+      }
+
+      const documentHTML = buildPrintDocument(
+        result.formTitle || formTitle,
+        result.formId || formId,
+        responses
+      );
+
+      printWindow.document.open();
+      printWindow.document.write(documentHTML);
+      printWindow.document.close();
+
+      // Cetak setelah seluruh gambar tanda tangan selesai dimuat
+      const images = Array.from(
+        printWindow.document.images
+      );
+
+      await Promise.all(
+        images.map(image => {
+          if (image.complete) return Promise.resolve();
+
+          return new Promise(resolve => {
+            image.onload = resolve;
+            image.onerror = resolve;
+          });
+        })
+      );
+
+      printWindow.focus();
+
+      setTimeout(() => {
+        printWindow.print();
+      }, 500);
+
+    } catch (error) {
+      printWindow.close();
+
+      alert(
+        "Gagal mengambil data respons: " +
+        (error.message || "Terjadi kesalahan.")
+      );
+
+    } finally {
+      button.disabled = false;
+      button.textContent = originalText;
+    }
+  }
+
+  // ===================================================
+  // MEMBANGUN DOKUMEN CETAK
+  // ===================================================
+
+  function buildPrintDocument(formTitle, formId, responses) {
+    const pages = responses.map((response, index) => {
+      const answers = (response.answers || []).map(
+        (item, answerIndex) => `
+          <div class="answer-item">
+            <div class="question">
+              ${answerIndex + 1}. ${escapeHTML(item.question)}
+            </div>
+            <div class="answer">
+              ${escapeHTML(item.answer || "-").replace(/\n/g, "<br>")}
+            </div>
+          </div>
+        `
+      ).join("");
+
+      const signatureURL = safeImageURL(
+        response.signatureUrl
+      );
+
+      const signatureHTML = signatureURL
+        ? `
+          <div class="signature-section">
+            <div class="signature-label">Tanda Tangan Pengisi:</div>
+            <img
+              class="signature-image"
+              src="${signatureURL}"
+              alt="Tanda tangan ${escapeHTML(response.name)}"
+            >
+          </div>
+        `
+        : `
+          <div class="signature-section">
+            <div class="signature-label">Tanda Tangan Pengisi:</div>
+            <div class="no-signature">Tidak tersedia</div>
+          </div>
+        `;
+
+      return `
+        <section class="response-page">
+          <header class="document-header">
+            <div class="school-name">
+              SMK MAHARATI
+            </div>
+            <div class="school-subtitle">
+              DOKUMEN RESPONS FORMULIR DIGITAL
+            </div>
+            <div class="header-line"></div>
+          </header>
+
+          <div class="document-title">
+            ${escapeHTML(formTitle)}
+          </div>
+
+          <div class="document-meta">
+            <div><strong>ID Formulir:</strong> ${escapeHTML(formId)}</div>
+            <div><strong>Pengisi ke:</strong> ${index + 1} dari ${responses.length}</div>
+          </div>
+
+          <div class="respondent-info">
+            <div class="info-row">
+              <span>Nama Pengisi</span>
+              <strong>${escapeHTML(response.name || "-")}</strong>
+            </div>
+            <div class="info-row">
+              <span>Waktu Pengisian</span>
+              <strong>${escapeHTML(response.submittedAt || "-")}</strong>
+            </div>
+          </div>
+
+          <div class="answers-title">JAWABAN PENGISI</div>
+
+          <div class="answers-list">
+            ${answers || '<p>Tidak ada jawaban.</p>'}
+          </div>
+
+          ${signatureHTML}
+
+          <footer class="document-footer">
+            Dokumen ini dicetak dari Formulir Digital SMK Maharati.
+          </footer>
+        </section>
+      `;
+    }).join("");
+
+    return `
+      <!DOCTYPE html>
+      <html lang="id">
+      <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Cetak Respons - ${escapeHTML(formTitle)}</title>
+
+        <style>
+          @page {
+            size: A4 portrait;
+            margin: 15mm;
+          }
+
+          * {
+            box-sizing: border-box;
+          }
+
+          body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            font-size: 11pt;
+            color: #111;
+          }
+
+          .response-page {
+            position: relative;
+            min-height: 267mm;
+            page-break-after: always;
+            break-after: page;
+            display: flex;
+            flex-direction: column;
+          }
+
+          .response-page:last-child {
+            page-break-after: auto;
+            break-after: auto;
+          }
+
+          .document-header {
+            text-align: center;
+            margin-bottom: 18px;
+          }
+
+          .school-name {
+            font-size: 19pt;
+            font-weight: bold;
+            letter-spacing: 1px;
+          }
+
+          .school-subtitle {
+            font-size: 9pt;
+            margin-top: 4px;
+            letter-spacing: 1px;
+          }
+
+          .header-line {
+            border-top: 3px solid #111;
+            border-bottom: 1px solid #111;
+            height: 5px;
+            margin-top: 10px;
+          }
+
+          .document-title {
+            text-align: center;
+            font-size: 14pt;
+            font-weight: bold;
+            margin: 12px 0 18px;
+            text-transform: uppercase;
+          }
+
+          .document-meta {
+            font-size: 9pt;
+            color: #444;
+            margin-bottom: 16px;
+          }
+
+          .document-meta div {
+            margin-bottom: 4px;
+          }
+
+          .respondent-info {
+            border: 1px solid #999;
+            padding: 10px 12px;
+            margin-bottom: 18px;
+          }
+
+          .info-row {
+            display: grid;
+            grid-template-columns: 145px 1fr;
+            gap: 8px;
+            margin: 5px 0;
+          }
+
+          .answers-title {
+            font-weight: bold;
+            font-size: 11pt;
+            border-bottom: 1px solid #555;
+            padding-bottom: 7px;
+            margin-bottom: 12px;
+          }
+
+          .answer-item {
+            margin-bottom: 14px;
+            break-inside: avoid;
+            page-break-inside: avoid;
+          }
+
+          .question {
+            font-weight: bold;
+            margin-bottom: 5px;
+            line-height: 1.4;
+          }
+
+          .answer {
+            padding-left: 15px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+          }
+
+          .signature-section {
+            margin-top: 25px;
+            break-inside: avoid;
+            page-break-inside: avoid;
+          }
+
+          .signature-label {
+            font-weight: bold;
+            margin-bottom: 8px;
+          }
+
+          .signature-image {
+            display: block;
+            max-width: 180px;
+            max-height: 90px;
+            object-fit: contain;
+          }
+
+          .no-signature {
+            font-style: italic;
+            color: #666;
+          }
+
+          .document-footer {
+            margin-top: auto;
+            padding-top: 15px;
+            text-align: center;
+            font-size: 8pt;
+            color: #666;
+          }
+
+          @media screen {
+            body {
+              background: #e8e8e8;
+            }
+
+            .response-page {
+              width: 210mm;
+              min-height: 297mm;
+              margin: 15px auto;
+              padding: 15mm;
+              background: white;
+              box-shadow: 0 1px 5px rgba(0,0,0,.15);
+            }
+          }
+
+          @media print {
+            .response-page {
+              min-height: 267mm;
+              margin: 0;
+              padding: 0;
+              box-shadow: none;
+            }
+          }
+        </style>
+      </head>
+
+      <body>
+        ${pages}
+      </body>
+      </html>
+    `;
+  }
+
+  // ===================================================
+  // EVENT TOMBOL CETAK
+  // ===================================================
+
+  formList.addEventListener("click", event => {
+    const button = event.target.closest(
+      ".print-all-button"
+    );
+
+    if (!button) return;
+
+    const formId = button.dataset.formId;
+    const formTitle = button.dataset.formTitle;
+
+    if (!formId) {
+      alert("ID formulir tidak ditemukan.");
+      return;
+    }
+
+    printAllResponses(formId, formTitle, button);
+  });
 
   // ===================================================
   // MUAT ULANG
@@ -297,4 +715,3 @@
   initialize();
 
 })();
-
