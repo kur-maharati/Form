@@ -10,6 +10,155 @@
 </head>
 <body>
 
+  
+    <!-- MODAL PENGATURAN FORMULIR -->
+    <section id="formSettingsModal" class="hidden">
+      <div class="content-card">
+
+        <div class="section-heading">
+          <div>
+            <h2>Pengaturan Formulir</h2>
+            <p class="muted" id="settingsFormTitle">
+              Atur kebutuhan formulir.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            id="closeSettingsButton"
+            class="btn-secondary"
+          >
+            Tutup
+          </button>
+        </div>
+
+        <input type="hidden" id="settingsFormId">
+
+        <!-- JUDUL DOKUMEN -->
+        <div class="form-group">
+          <label for="printTitle">
+            Judul Bukti Pengisian
+          </label>
+
+          <input
+            type="text"
+            id="printTitle"
+            placeholder="Contoh: BUKTI PENGISIAN REFLEKSI GURU"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="printSubtitle">
+            Subjudul Dokumen
+          </label>
+
+          <input
+            type="text"
+            id="printSubtitle"
+            placeholder="Contoh: FORMULIR DIGITAL SMK MAHARATI"
+          >
+        </div>
+
+        <hr>
+
+        <!-- PENGATURAN NAMA -->
+        <h3>Identitas Nama Pengisi</h3>
+
+        <div class="form-group">
+          <label for="nameMode">
+            Pengaturan Nama Pengisi
+          </label>
+
+          <select id="nameMode">
+            <option value="required">Wajib diisi</option>
+            <option value="optional">Opsional</option>
+            <option value="hidden">Tidak ditampilkan</option>
+          </select>
+        </div>
+
+        <!-- DROPDOWN NAMA -->
+        <div class="form-group">
+          <label>
+            <input
+              type="checkbox"
+              id="useNameDropdown"
+            >
+            Gunakan daftar nama (Dropdown)
+          </label>
+        </div>
+
+        <div id="nameDropdownSettings" class="hidden">
+
+          <div class="form-group">
+            <label for="nameOptions">
+              Daftar Nama Pengisi
+            </label>
+
+            <textarea
+              id="nameOptions"
+              rows="6"
+              placeholder="Masukkan satu nama setiap baris"
+            ></textarea>
+
+            <small class="muted">
+              Masukkan nama yang boleh mengisi formulir.
+            </small>
+          </div>
+
+          <div class="form-group">
+            <label>
+              <input
+                type="checkbox"
+                id="removeUsedNames"
+                checked
+              >
+              Sembunyikan nama setelah berhasil mengisi
+            </label>
+          </div>
+
+        </div>
+
+        <hr>
+
+        <!-- PENGATURAN TANDA TANGAN -->
+        <h3>Tanda Tangan Pengisi</h3>
+
+        <div class="form-group">
+          <label for="signatureMode">
+            Pengaturan Tanda Tangan
+          </label>
+
+          <select id="signatureMode">
+            <option value="required">Wajib ditandatangani</option>
+            <option value="optional">Opsional</option>
+            <option value="hidden">Tidak ditampilkan</option>
+          </select>
+        </div>
+
+        <div id="settingsMessage" class="form-message hidden"></div>
+
+        <!-- TOMBOL -->
+        <div class="section-heading">
+          <button
+            type="button"
+            id="cancelSettingsButton"
+            class="btn-secondary"
+          >
+            Batal
+          </button>
+
+          <button
+            type="button"
+            id="saveSettingsButton"
+            class="btn-primary"
+          >
+            Simpan Pengaturan
+          </button>
+        </div>
+
+      </div>
+    </section>
+
   <div id="app">
 
     <!-- HALAMAN LOGIN -->
