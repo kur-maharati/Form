@@ -63,27 +63,43 @@
         </div>
 
 
-        <!-- IDENTITAS RESPONDEN -->
-        <section class="respondent-identity">
+       
+<!-- IDENTITAS RESPONDEN -->
+<section class="respondent-identity" id="respondentIdentity">
 
-          <h3>Identitas Responden</h3>
+  <h3>Identitas Responden</h3>
 
-          <div class="form-group">
-            <label for="respondentName">
-              Nama Lengkap
-              <span class="required-mark">*</span>
-            </label>
+  <div class="form-group" id="respondentNameGroup">
 
-            <input
-              type="text"
-              id="respondentName"
-              name="respondentName"
-              placeholder="Masukkan nama lengkap"
-              required
-            >
-          </div>
+    <label for="respondentName">
+      Nama Lengkap
+      <span class="required-mark" id="nameRequiredMark">*</span>
+    </label>
 
-        </section>
+    <!-- Input nama manual -->
+    <input
+      type="text"
+      id="respondentName"
+      name="respondentName"
+      placeholder="Masukkan nama lengkap"
+      required
+    >
+
+    <!-- Dropdown nama -->
+    <select
+      id="respondentNameDropdown"
+      name="respondentNameDropdown"
+      class="form-input hidden"
+      required
+      disabled
+    >
+      <option value="">Pilih nama Anda...</option>
+    </select>
+
+  </div>
+
+</section>
+
 
 
         <!-- TANDA TANGAN -->
