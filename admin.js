@@ -366,10 +366,17 @@
   }
 
 
+
 function buildPrintDocument(formTitle, formId, responses) {
+  const logoURL =
+    "https://kur-maharati.github.io/Form/logo-maharati.webp";
+
+  const isoURL =
+    "https://kur-maharati.github.io/Form/logo-iso.webp";
+
   const pages = responses.map((response, index) => {
 
-    // IDENTITAS PENGISI
+    // IDENTITAS RESPONDEN
     const details = [
       ["Nama Responden", response.name || "-"],
       ["Formulir", formTitle || "-"],
@@ -378,10 +385,10 @@ function buildPrintDocument(formTitle, formId, responses) {
     ];
 
     const detailHTML = details.map(([label, value]) => `
-      <p class="receipt-row">
+      <div class="receipt-row">
         <strong>${escapeHTML(label)}:</strong>
         <span>${escapeHTML(value)}</span>
-      </p>
+      </div>
     `).join("");
 
     // PERTANYAAN DAN JAWABAN
@@ -391,6 +398,7 @@ function buildPrintDocument(formTitle, formId, responses) {
           <p class="receipt-question">
             ${answerIndex + 1}. ${escapeHTML(item.question)}
           </p>
+
           <p class="receipt-answer">${escapeHTML(
             item.answer || "-"
           )}</p>
@@ -404,11 +412,13 @@ function buildPrintDocument(formTitle, formId, responses) {
       ? `
         <div class="receipt-signature-block">
           <p class="receipt-maker-title">Pembuat,</p>
+
           <img
             src="${signatureURL}"
             alt="Tanda tangan ${escapeHTML(response.name)}"
             class="receipt-signature-image"
           >
+
           <p class="receipt-maker-name">
             ${escapeHTML(response.name || "-")}
           </p>
@@ -417,7 +427,7 @@ function buildPrintDocument(formTitle, formId, responses) {
       : `
         <div class="receipt-signature-block">
           <p class="receipt-maker-title">Pembuat,</p>
-          <p class="no-signature">Tanda tangan tidak tersedia</p>
+          <div class="signature-placeholder"></div>
           <p class="receipt-maker-name">
             ${escapeHTML(response.name || "-")}
           </p>
@@ -431,18 +441,17 @@ function buildPrintDocument(formTitle, formId, responses) {
         <div class="print-letterhead">
 
           <div class="letterhead-logo-left">
-            <img
-              src="logo-maharati.webp"
-              alt="Logo SMK Maharati"
-            >
+            <img src="${logoURL}" alt="Logo SMK Maharati">
           </div>
 
           <div class="letterhead-identity">
             <h2>SMK MAHARATI</h2>
+
             <p>
               Desa Buhut Jaya RT 05, Kec. Kapuas Tengah,
               Kab. Kapuas, Provinsi Kalimantan Tengah
             </p>
+
             <p>
               Email: smkmaharati@binaharatipama.com
               &nbsp;&nbsp; Instagram: @smk_maharati
@@ -451,10 +460,7 @@ function buildPrintDocument(formTitle, formId, responses) {
           </div>
 
           <div class="letterhead-logo-right">
-            <img
-              src="logo-iso.webp"
-              alt="Logo ISO"
-            >
+            <img src="${isoURL}" alt="Logo ISO">
           </div>
 
         </div>
@@ -462,30 +468,30 @@ function buildPrintDocument(formTitle, formId, responses) {
         <!-- GARIS GANDA -->
         <div class="print-letterhead-line"></div>
 
-        <!-- JUDUL DOKUMEN -->
+        <!-- JUDUL -->
         <div class="print-document-title">
           <h2>BUKTI PENGISIAN FORMULIR</h2>
           <h3>FORMULIR DIGITAL SMK MAHARATI</h3>
         </div>
 
-        <!-- IDENTITAS DAN JAWABAN -->
+        <!-- IDENTITAS RESPONDEN -->
         <div class="receipt-content">
 
-          ${detailHTML}
+          <div class="receipt-details">
+            ${detailHTML}
+          </div>
 
+          <!-- DAFTAR PERTANYAAN -->
           <h3 class="receipt-answer-heading">
             DAFTAR PERTANYAAN DAN JAWABAN
           </h3>
 
           ${answersHTML || "<p>Tidak ada jawaban.</p>"}
 
+          <!-- TANDA TANGAN -->
           ${signatureHTML}
 
         </div>
-
-        <footer class="document-footer">
-          Dokumen ini dicetak dari Formulir Digital SMK Maharati.
-        </footer>
 
       </section>
     `;
@@ -496,9 +502,7 @@ function buildPrintDocument(formTitle, formId, responses) {
     <html lang="id">
     <head>
       <meta charset="UTF-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-      <title>Cetak Bukti Pengisian</title>
+      <title>Bukti Pengisian - ${escapeHTML(formTitle)}</title>
 
       <style>
         @page {
@@ -541,8 +545,7 @@ function buildPrintDocument(formTitle, formId, responses) {
           align-items: center;
           gap: 10px;
           width: 100%;
-          min-height: 100px;
-          color: #000;
+          min-height: 65px;
         }
 
         .letterhead-logo-left,
@@ -553,14 +556,14 @@ function buildPrintDocument(formTitle, formId, responses) {
         }
 
         .letterhead-logo-left img {
-          width: 75px;
-          height: 75px;
+          width: 65px;
+          height: 65px;
           object-fit: contain;
         }
 
         .letterhead-logo-right img {
-          width: 100px;
-          max-height: 85px;
+          width: 90px;
+          max-height: 65px;
           object-fit: contain;
         }
 
@@ -569,18 +572,19 @@ function buildPrintDocument(formTitle, formId, responses) {
         }
 
         .letterhead-identity h2 {
-          font-size: 17pt;
+          font-size: 11pt;
           font-weight: bold;
-          margin: 0 0 5px;
+          color: #16834A;
+          margin: 0 0 3px;
         }
 
         .letterhead-identity p {
-          font-size: 7.5pt;
-          line-height: 1.4;
-          margin: 2px 0;
+          font-size: 5.5pt;
+          line-height: 1.3;
+          margin: 1px 0;
         }
 
-        /* GARIS GANDA ADMIN */
+        /* GARIS GANDA KOP */
 
         .print-letterhead-line {
           width: 100%;
@@ -588,59 +592,72 @@ function buildPrintDocument(formTitle, formId, responses) {
           border-top: 3px solid #000;
           border-bottom: 1px solid #000;
           margin-top: 5px;
-          margin-bottom: 20px;
+          margin-bottom: 12px;
         }
 
-        /* JUDUL */
+        /* JUDUL DOKUMEN */
 
         .print-document-title {
           text-align: center;
-          margin-bottom: 20px;
+          margin-bottom: 12px;
         }
 
         .print-document-title h2 {
-          font-size: 14pt;
-          margin: 0 0 5px;
+          font-size: 11pt;
+          color: #16834A;
           font-weight: bold;
+          margin: 0 0 4px;
         }
 
         .print-document-title h3 {
-          font-size: 11pt;
-          margin: 0;
+          font-size: 8.5pt;
+          color: #17365D;
           font-weight: bold;
+          margin: 0;
         }
 
         /* IDENTITAS */
 
         .receipt-content {
+          width: 100%;
           color: #000;
-          font-size: 10.5pt;
-          line-height: 1.5;
+          font-size: 8pt;
+          line-height: 1.4;
+        }
+
+        .receipt-details {
+          width: 100%;
         }
 
         .receipt-row {
-          padding: 7px 0;
-          margin: 0;
-          border-bottom: 1px solid #B8B8B8;
           display: flex;
-          gap: 5px;
+          justify-content: center;
+          align-items: center;
+          gap: 4px;
+          min-height: 21px;
+          padding: 5px 0;
+          border-bottom: 1px solid #B8B8B8;
+          text-align: center;
         }
 
         .receipt-row strong {
-          min-width: 125px;
+          font-weight: bold;
+        }
+
+        /* JUDUL PERTANYAAN */
+
+        .receipt-answer-heading {
+          margin-top: 12px;
+          margin-bottom: 0;
+          padding: 8px 0;
+          font-size: 9pt;
+          font-weight: bold;
+          color: #17365D;
+          border-top: 3px solid #17365D;
+          border-bottom: 1px solid #777;
         }
 
         /* PERTANYAAN DAN JAWABAN */
-
-        .receipt-answer-heading {
-          margin-top: 22px;
-          margin-bottom: 15px;
-          padding: 10px 0;
-          font-size: 11pt;
-          font-weight: bold;
-          border-top: 2px solid #000;
-          border-bottom: 1px solid #777;
-        }
 
         .receipt-answer-item {
           padding: 12px 0;
@@ -650,61 +667,55 @@ function buildPrintDocument(formTitle, formId, responses) {
         }
 
         .receipt-question {
+          font-size: 8pt;
           font-weight: bold;
-          margin: 0 0 5px;
+          color: #243247;
+          margin: 0 0 10px;
         }
 
         .receipt-answer {
+          font-size: 8pt;
+          color: #243247;
           white-space: pre-wrap;
           overflow-wrap: anywhere;
-          padding-left: 15px;
+          padding-left: 10px;
           margin: 0;
         }
 
         /* TANDA TANGAN */
 
         .receipt-signature-block {
-          width: 180px;
-          margin: 25px 0 0 auto;
+          width: 100px;
+          margin: 10px 0 0 auto;
           text-align: left;
           break-inside: avoid;
           page-break-inside: avoid;
           border-top: 2px solid #000;
-          padding-top: 10px;
+          padding-top: 5px;
         }
 
         .receipt-maker-title {
-          margin: 0 0 5px;
+          font-size: 8pt;
+          margin: 0 0 2px;
         }
 
         .receipt-signature-image {
           display: block;
-          width: 180px;
-          height: 85px;
+          width: 100px;
+          height: 65px;
           object-fit: contain;
           object-position: left center;
         }
 
+        .signature-placeholder {
+          height: 65px;
+        }
+
         .receipt-maker-name {
-          width: 180px;
-          margin-top: 3px;
+          font-size: 8pt;
           font-weight: bold;
           text-decoration: underline;
-        }
-
-        .no-signature {
-          font-style: italic;
-          color: #666;
-        }
-
-        /* FOOTER */
-
-        .document-footer {
-          margin-top: auto;
-          padding-top: 15px;
-          text-align: center;
-          font-size: 8pt;
-          color: #666;
+          margin: 2px 0 0;
         }
 
         @media screen {
@@ -739,6 +750,7 @@ function buildPrintDocument(formTitle, formId, responses) {
     </html>
   `;
 }
+
 
 
   // ===================================================
