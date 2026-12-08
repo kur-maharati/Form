@@ -141,6 +141,30 @@ async function getFormResponses(formId, token) {
   });
 }
 
+  
+  /**
+   * Mengambil pengaturan satu formulir.
+   */
+  async function getFormSettings(formId, token) {
+    return post({
+      action: "getFormSettings",
+      formId: formId,
+      token: token
+    });
+  }
+
+  /**
+   * Menyimpan pengaturan satu formulir.
+   */
+  async function saveFormSettings(formId, settings, token) {
+    return post({
+      action: "saveFormSettings",
+      formId: formId,
+      settings: settings,
+      token: token
+    });
+  }
+
    /**
    * Mengirim jawaban formulir responden.
    */
@@ -152,7 +176,7 @@ async function getFormResponses(formId, token) {
   }
 
 
- return {
+return {
   ping,
   loginAdmin,
   getAdminData,
