@@ -743,6 +743,12 @@ function showSuccess(result, name, answers) {
     result?.message || "Jawaban Anda berhasil dikirim.";
 
   receiptInfo.innerHTML = "";
+  // Mengatur judul dan subjudul bukti pengisian
+document.getElementById("receiptPrintTitle").textContent =
+  currentSettings.printTitle || "BUKTI PENGISIAN FORMULIR";
+
+document.getElementById("receiptPrintSubtitle").textContent =
+  currentSettings.printSubtitle || "FORMULIR DIGITAL SMK MAHARATI";
 
   // IDENTITAS RESPONDEN
  
