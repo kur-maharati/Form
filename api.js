@@ -130,6 +130,16 @@ function onMessage(event) {
       token: token
     });
   }
+  /**
+ * Mengambil seluruh respons dari satu formulir.
+ */
+async function getFormResponses(formId, token) {
+  return post({
+    action: "getFormResponses",
+    formId: formId,
+    token: token
+  });
+}
 
    /**
    * Mengirim jawaban formulir responden.
@@ -142,11 +152,12 @@ function onMessage(event) {
   }
 
 
-  return {
-    ping,
-    loginAdmin,
-    getAdminData,
-    submitResponse
-  };
+ return {
+  ping,
+  loginAdmin,
+  getAdminData,
+  getFormResponses,
+  submitResponse
+};
 
 })();
