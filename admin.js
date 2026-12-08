@@ -96,15 +96,26 @@
     );
   }
 
-  function safeImageURL(value) {
-    const url = String(value || "").trim();
+  
+function safeImageURL(value) {
+  const url = String(value || "").trim();
 
-    if (/^https?:\/\//i.test(url)) {
-      return escapeHTML(url);
-    }
-
-    return "";
+  // Mendukung gambar PNG dari Google Drive
+  // yang dikirim backend dalam format Base64.
+  if (
+    /^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(url)
+  ) {
+    return url;
   }
+
+  // Tetap mendukung URL gambar HTTPS/HTTP.
+  if (/^https?:\/\//i.test(url)) {
+    return escapeHTML(url);
+  }
+
+  return "";
+}
+
 
   // ===================================================
   // LOGIN
