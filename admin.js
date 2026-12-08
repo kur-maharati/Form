@@ -20,6 +20,29 @@
   const logoutButton = document.getElementById("logoutButton");
   const refreshButton = document.getElementById("refreshButton");
   const formList = document.getElementById("formList");
+  // ===================================================
+// ELEMEN MODAL PENGATURAN
+// ===================================================
+
+const formSettingsModal = document.getElementById("formSettingsModal");
+const settingsFormTitle = document.getElementById("settingsFormTitle");
+const settingsFormId = document.getElementById("settingsFormId");
+
+const printTitleInput = document.getElementById("printTitle");
+const printSubtitleInput = document.getElementById("printSubtitle");
+
+const nameModeSelect = document.getElementById("nameMode");
+const useNameDropdownCheckbox = document.getElementById("useNameDropdown");
+const nameDropdownSettings = document.getElementById("nameDropdownSettings");
+const nameOptionsInput = document.getElementById("nameOptions");
+const removeUsedNamesCheckbox = document.getElementById("removeUsedNames");
+
+const signatureModeSelect = document.getElementById("signatureMode");
+
+const settingsMessage = document.getElementById("settingsMessage");
+const saveSettingsButton = document.getElementById("saveSettingsButton");
+const closeSettingsButton = document.getElementById("closeSettingsButton");
+const cancelSettingsButton = document.getElementById("cancelSettingsButton");
 
   let sessionToken = null;
 
@@ -199,6 +222,7 @@ function safeImageURL(value) {
     }
   }
 
+
   // ===================================================
   // MENAMPILKAN DAFTAR FORMULIR
   // ===================================================
@@ -239,14 +263,27 @@ function safeImageURL(value) {
           </td>
           <td>${escapeHTML(form.createdAt || "-")}</td>
           <td>
-            <button
-              type="button"
-              class="print-all-button"
-              data-form-id="${escapeHTML(form.formId)}"
-              data-form-title="${escapeHTML(form.title)}"
-            >
-              Cetak Semua Pengisi
-            </button>
+            <div class="form-action-buttons">
+
+              <button
+                type="button"
+                class="settings-button"
+                data-form-id="${escapeHTML(form.formId)}"
+                data-form-title="${escapeHTML(form.title)}"
+              >
+                Pengaturan
+              </button>
+
+              <button
+                type="button"
+                class="print-all-button"
+                data-form-id="${escapeHTML(form.formId)}"
+                data-form-title="${escapeHTML(form.title)}"
+              >
+                Cetak Semua Pengisi
+              </button>
+
+            </div>
           </td>
         </tr>
       `;
@@ -273,6 +310,221 @@ function safeImageURL(value) {
       </div>
     `;
   }
+
+  
+  // ===================================================
+  // PENGATURAN FORMULIR
+  // ===================================================
+
+  // Menampilkan pesan pada modal
+  function showSettingsMessage(message, isError = false) {
+    settingsMessage.textContent = message;
+    settingsMessage.classList.remove("hidden");
+
+    settingsMessage.style.color = isError
+      ? "#dc2626"
+      : "#15803d";
+  }
+
+  // Menghapus pesan modal
+  function hideSettingsMessage() {
+    settingsMessage.textContent = "";
+    settingsMessage.classList.add("hidden");
+  }
+
+  // Mengatur tampilan dropdown nama
+  function updateNameDropdownVisibility() {
+    const enabled =
+      useNameDropdownCheckbox.checked &&
+      nameModeSelect.value !== "hidden";
+
+    nameDropdownSettings.classList.toggle(
+      "hidden",
+      !enabled
+    );
+  }
+
+  // Menutup modal
+  function closeSettingsModal() {
+    formSettingsModal.classList.add("hidden");
+    hideSettingsMessage();
+  }
+
+  // Membuka modal dan mengambil pengaturan dari backend
+  async function openSettingsModal(formId, formTitle, button) {
+    if (!sessionToken) {
+      alert("Sesi admin tidak ditemukan. Silakan login kembali.");
+      return;
+    }
+
+    const originalText = button.textContent;
+
+    button.disabled = true;
+    button.textContent = "Memuat...";
+
+    hideSettingsMessage();
+
+    try {
+      const result = await MaharatiAPI.getFormSettings(
+        formId,
+        sessionToken
+      );
+
+      const settings = result.settings || {};
+
+      // Identitas formulir
+      settingsFormId.value = formId;
+
+      settingsFormTitle.textContent =
+        formTitle + " (" + formId + ")";
+
+      // Judul dan subjudul cetak
+      printTitleInput.value =
+        settings.printTitle || "";
+
+      printSubtitleInput.value =
+        settings.printSubtitle || "";
+
+      // Pengaturan nama
+      nameModeSelect.value =
+        settings.nameMode || "required";
+
+      useNameDropdownCheckbox.checked =
+        settings.useNameDropdown === true;
+
+      nameOptionsInput.value =
+        settings.nameOptions || "";
+
+      removeUsedNamesCheckbox.checked =
+        settings.removeUsedNames !== false;
+
+      // Pengaturan tanda tangan
+      signatureModeSelect.value =
+        settings.signatureMode || "required";
+
+      updateNameDropdownVisibility();
+
+      // Tampilkan modal
+      formSettingsModal.classList.remove("hidden");
+
+    } catch (error) {
+      alert(
+        "Gagal mengambil pengaturan: " +
+        (error.message || "Terjadi kesalahan.")
+      );
+
+    } finally {
+      button.disabled = false;
+      button.textContent = originalText;
+    }
+  }
+
+  // ===================================================
+  // MENYIMPAN PENGATURAN FORMULIR
+  // ===================================================
+
+  async function saveSettings() {
+    const formId = settingsFormId.value;
+
+    if (!formId) {
+      showSettingsMessage(
+        "ID formulir tidak ditemukan.",
+        true
+      );
+      return;
+    }
+
+    const settings = {
+      printTitle: printTitleInput.value.trim(),
+      printSubtitle: printSubtitleInput.value.trim(),
+
+      nameMode: nameModeSelect.value,
+
+      useNameDropdown:
+        useNameDropdownCheckbox.checked,
+
+      nameOptions:
+        nameOptionsInput.value,
+
+      removeUsedNames:
+        removeUsedNamesCheckbox.checked,
+
+      signatureMode:
+        signatureModeSelect.value
+    };
+
+    if (
+      settings.useNameDropdown &&
+      settings.nameMode === "hidden"
+    ) {
+      showSettingsMessage(
+        "Dropdown nama tidak dapat digunakan jika nama disembunyikan.",
+        true
+      );
+      return;
+    }
+
+    saveSettingsButton.disabled = true;
+    saveSettingsButton.textContent = "Menyimpan...";
+
+    hideSettingsMessage();
+
+    try {
+      await MaharatiAPI.saveFormSettings(
+        formId,
+        settings,
+        sessionToken
+      );
+
+      showSettingsMessage(
+        "Pengaturan berhasil disimpan."
+      );
+
+    } catch (error) {
+      showSettingsMessage(
+        "Gagal menyimpan: " +
+        (error.message || "Terjadi kesalahan."),
+        true
+      );
+
+    } finally {
+      saveSettingsButton.disabled = false;
+      saveSettingsButton.textContent =
+        "Simpan Pengaturan";
+    }
+  }
+
+  // ===================================================
+  // EVENT MODAL PENGATURAN
+  // ===================================================
+
+  // Perubahan mode nama
+  nameModeSelect.addEventListener("change", () => {
+    updateNameDropdownVisibility();
+  });
+
+  // Aktif/nonaktif dropdown nama
+  useNameDropdownCheckbox.addEventListener("change", () => {
+    updateNameDropdownVisibility();
+  });
+
+  // Tombol simpan
+  saveSettingsButton.addEventListener(
+    "click",
+    saveSettings
+  );
+
+  // Tombol tutup
+  closeSettingsButton.addEventListener(
+    "click",
+    closeSettingsModal
+  );
+
+  // Tombol batal
+  cancelSettingsButton.addEventListener(
+    "click",
+    closeSettingsModal
+  );
 
   // ===================================================
   // CETAK SEMUA PENGISI
@@ -764,26 +1016,57 @@ function buildPrintDocument(formTitle, formId, responses) {
 
 
 
+ 
   // ===================================================
-  // EVENT TOMBOL CETAK
+  // EVENT TOMBOL AKSI FORMULIR
   // ===================================================
 
   formList.addEventListener("click", event => {
-    const button = event.target.closest(
-      ".print-all-button"
+
+    // TOMBOL PENGATURAN
+    const settingsButton = event.target.closest(
+      ".settings-button"
     );
 
-    if (!button) return;
+    if (settingsButton) {
+      const formId = settingsButton.dataset.formId;
+      const formTitle = settingsButton.dataset.formTitle;
 
-    const formId = button.dataset.formId;
-    const formTitle = button.dataset.formTitle;
+      if (!formId) {
+        alert("ID formulir tidak ditemukan.");
+        return;
+      }
 
-    if (!formId) {
-      alert("ID formulir tidak ditemukan.");
+      openSettingsModal(
+        formId,
+        formTitle,
+        settingsButton
+      );
+
       return;
     }
 
-    printAllResponses(formId, formTitle, button);
+    // TOMBOL CETAK SEMUA PENGISI
+    const printButton = event.target.closest(
+      ".print-all-button"
+    );
+
+    if (printButton) {
+      const formId = printButton.dataset.formId;
+      const formTitle = printButton.dataset.formTitle;
+
+      if (!formId) {
+        alert("ID formulir tidak ditemukan.");
+        return;
+      }
+
+      printAllResponses(
+        formId,
+        formTitle,
+        printButton
+      );
+    }
+
   });
 
   // ===================================================
